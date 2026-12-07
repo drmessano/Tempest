@@ -98,7 +98,7 @@ typedef struct {
   u8 ptt_mine, txvfo, txset, hlcol;       /* next 0xd press is ours; VFO that transmits (valid if txset); panel colour 1 green 2 red */
   u8 txidle, rebuild, wf, wfnew;      /* D008: rebuild = re-create the 3-VFO screen on the next tick; D009: waterfall shown, new row to draw */
   u32 hw_wf; u32 wfhead;              /* D009: waterfall window, newest history row */
-  u8 mk, mkhold, mklast, theme;       /* D010: marker bar; odd ticks holding a position (0=follows strongest). D015: mklast = strong peak seen last sweep (0xff none). D020: theme 0 Stock 1 Dark 2 Tactical */
+  u8 mk, mkhold, mklast, theme;       /* D010: marker bar; odd ticks holding a position (0=follows strongest). D015: mklast = strong peak seen last sweep (0xff none). D020: theme 0 Stock 1 Dark 2 Tactical 3 Ghost */
   u32 pg_ov;                          /* D012: Band Scope / Side Key PTT list overlay window (repainted on selection change) */
   /* D021: live CTCSS/DCS decode while receiving */
   u8 tn_kind, tn_scan, tn_rxt, tn_hold;  /* 0 none, 1 CTCSS, 2 DCS N, 3 DCS I; REG_51 in scan mode by us; odd ticks receiving; odd ticks to keep the label after RX */
@@ -186,7 +186,7 @@ static void span_load(void){
   if (!settings_ptr()) return;                 /* boot not finished */
   u8 b=0; EE_READ(EE_SPAN,&b,1);
   S->ptt_on = ((b>>3)&3)==1;                   /* D003: bits 3-4 = 01 -> side-key PTT on (blank 0xFF / 0x00 = off) */
-  S->theme = (u8)((b>>5)&3); if (S->theme>2) S->theme=0;   /* D020: bits 5-6 = theme (blank 0xFF -> 3 -> Stock) */
+  S->theme = (u8)((b>>5)&3); if (S->theme==3 && (b&0x80)) S->theme=0;   /* D020: bits 5-6 = theme; Ghost = 3 with bit 7 clear (blank 0xFF has bit 7 set -> Stock) */
   b&=7; S->span = b<5? b : 0; S->span_ok=1;
   { u8 p=0; EE_READ(EE_PD,&p,1); if (p&0xE0) p=0;   /* D024: blank 0x00 / 0xFF (or any bits 5-7) = Off */
     S->pd_idx = p&7; S->sk_hide = ((p>>3)&3)==1; }   /* D044: bits 3-4 = 01 -> soft-key bar hidden (blank = shown) */
@@ -523,13 +523,16 @@ void scope_tick(u8 *r){
    is not mapped twice.  Our code tags colours in the alpha byte: 0xFE = use the background rule even
    via SetColor (fills of backgrounds), 0xFD = final colour, do not touch (waterfall palettes). */
 typedef struct { u8 bg[3], fg[3], hi[3]; u8 cb[5][3], cf[5][3]; } theme_t;
-static const theme_t THEMES[2]={
+static const theme_t THEMES[3]={
   { {14,16,20},{215,220,228},{235,240,250},                                   /* Dark */
     {{28,48,92},{30,36,48},{0,84,36},{118,0,0},{100,90,0}},
     {{100,140,225},{0,130,170},{0,150,55},{200,40,40},{190,170,0}} },
   { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
     {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
     {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
+  { {5,16,12},{117,242,113},{213,255,119},                                    /* Ghost: greens #75F271 text, #D5FF77 highlights, TX lime, dark teal panels */
+    {{28,84,64},{16,50,42},{38,104,56},{86,104,16},{86,100,30}},
+    {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
 };
 #define TH_SIG 0x050206u
 #define TH_SIGM 0x070307u
@@ -540,7 +543,7 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
   u32 a=c>>24; c|=0xFF000000u;
   if (a==0xFD) return c;
   if (a==0xFE) bgp=1;
-  if (S->magic!=SMAGIC || !S->theme || S->theme>2) return c;
+  if (S->magic!=SMAGIC || !S->theme || S->theme>3) return c;
   if ((c&TH_SIGM)==TH_SIG) return c;            /* already ours */
   const theme_t *t=&THEMES[S->theme-1];
   u32 r=(c>>16)&255, g=(c>>8)&255, b=c&255, mx=r>g?r:g, mn=r<g?r:g, o;
@@ -726,9 +729,10 @@ __attribute__((minsize)) static void draw_scope(int y0,int y1,int ly){
 
 /* D009 waterfall page over the panels (dialog y16..111): D026: info line y0-9, live bars y10-25, 70 history rows y26-95
    (newest on top), span labels.  Equal neighbouring cells are drawn as one rectangle. */
-static const u32 WF_PAL[3][8]={{0xFF000028u,0xFF001E8Cu,0xFF005ADCu,0xFF00BEE6u,0xFF78E678u,0xFFFAE600u,0xFFFF8C00u,0xFFFF1E00u},
+static const u32 WF_PAL[4][8]={{0xFF000028u,0xFF001E8Cu,0xFF005ADCu,0xFF00BEE6u,0xFF78E678u,0xFFFAE600u,0xFFFF8C00u,0xFFFF1E00u},
   {0xFF000000u,0xFF000E3Cu,0xFF00286Eu,0xFF005F78u,0xFF37783Cu,0xFF8C7D00u,0xFF965000u,0xFF961400u},   /* D020 Dark */
-  {0xFF080804u,0xFF1C220Eu,0xFF2E4616u,0xFF506E1Eu,0xFF829628u,0xFFBEAA32u,0xFFDC9628u,0xFFEBD78Cu}};  /* D020 Tactical: olive to amber */
+  {0xFF080804u,0xFF1C220Eu,0xFF2E4616u,0xFF506E1Eu,0xFF829628u,0xFFBEAA32u,0xFFDC9628u,0xFFEBD78Cu},
+  {0xFF05100Cu,0xFF10322Au,0xFF1C5440u,0xFF4EB086u,0xFF5AC76Cu,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};  /* Ghost: dark teal up through the palette to lime */
 /* D034: "146.52000" (5 decimals, as the waterfall has shown since D009) */
 __attribute__((minsize,noinline)) static void fmt_f(u32 f,char *b){
   char *p=utoa_(f/1000000,b); *p++='.'; u32 k=f%1000000/10; for (u32 i=10000;i;i/=10) *p++=(char)('0'+k/i%10); *p=0;
@@ -752,7 +756,7 @@ __attribute__((minsize)) static void draw_wf(void){
   for (int r=0;r<WF_ROWS;r++){
     const u8 *row=WF+((S->wfhead+WF_ROWS-r)%WF_ROWS)*NMAX;
     for (int i=0,j;i<n;i=j){ for (j=i+1;j<n && row[j]==row[i];j++);
-      fill(TRAW(WF_PAL[S->theme<3? S->theme : 0][row[i]&7]),x0+i*bw,26+r,x0+j*bw-1,26+r); }
+      fill(TRAW(WF_PAL[S->theme<4? S->theme : 0][row[i]&7]),x0+i*bw,26+r,x0+j*bw-1,26+r); }
   }
 }
 
@@ -1140,19 +1144,19 @@ static u8 bs_current(void){
   return 2;
 }
 static const char *const PP_TXT[2]={"Off","On"};
-static const char *const TH_TXT[3]={"Stock","Dark","Tactical"};   /* D020 */
+static const char *const TH_TXT[4]={"Stock","Dark","Tactical","Ghost"};   /* D020 */
 static const char *const SK_TXT[2]={"Show","Hide"};   /* D044 */
 static const char *const PD_TXT[8]={"Off","100 ms","150 ms","200 ms","250 ms","300 ms","400 ms","500 ms"};   /* D024 */
 static const u16 PD_MS[8]={0,100,150,200,250,300,400,500};
 /* pg_which: 0 Band Scope, 1 Side Key PTT, 2 Theme, 3 PTT Delay (D024), 4 Soft Key Bar (D044) */
-static u8 pg_n(void){ return S->pg_which==4? 2 : S->pg_which==3? 8 : S->pg_which==2? 3 : S->pg_which? 2 : BS_N; }
+static u8 pg_n(void){ return S->pg_which==4? 2 : S->pg_which==3? 8 : S->pg_which==2? 4 : S->pg_which? 2 : BS_N; }
 static const char *pg_txt(int i){ return S->pg_which==4? SK_TXT[i] : S->pg_which==3? PD_TXT[i] : S->pg_which==2? TH_TXT[i] : S->pg_which? PP_TXT[i] : BS_TXT[i]; }
 #define WM_InvalAll FN(0x498c6,void(*)(u32))   /* stock: invalidate a window and all its descendants */
 #define GUI_Exec    FN(0x41a24,int(*)(void))     /* stock: paint every invalid window now */
-/* D020: theme code in EEPROM 0xFC bits 5-6 (0 Stock, 1 Dark, 2 Tactical; blank 3 = Stock) */
+/* D020: theme code in EEPROM 0xFC bits 5-6 (0 Stock, 1 Dark, 2 Tactical, 3 Ghost with bit 7 clear; blank 0xFF = Stock) */
 __attribute__((minsize)) static void th_apply(u8 row){
-  if (row>2) return;
-  u8 b=0; EE_READ(EE_SPAN,&b,1); b=(u8)((b&~0x60)|(row<<5));
+  if (row>3) return;
+  u8 b=0; EE_READ(EE_SPAN,&b,1); b=(u8)((b&~0xE0)|(row<<5));   /* clears bit 7 too: Ghost (3) is told from blank 0xFF by bit 7 */
   EE_WRITE(EE_SPAN,1,&b,1); S->theme=row; th_install();
 }
 __attribute__((minsize)) static void ptt_apply(u8 on){

@@ -89,7 +89,7 @@ it does not (or when there is no tone). Channels with no RX tone stay green what
 - Tones up to 218.1 Hz are decoded. Tones from 225.7 Hz up are not decoded and show "No tone".
 - Some DCS codes are twins: an inverted code is exactly the same signal as another normal code (131I = 364N, 245I = 072N). No radio can tell them apart, so Tempest always shows the N form. Either form of a twin opens the squelch, and the tag stays green. Common pairs: 023N = 047I, 025N = 244I, 026N = 464I, 031N = 627I, 032N = 051I, 043N = 445I, 054N = 413I, 065N = 271I, 071N = 306I, 072N = 245I, 073N = 506I, 074N = 174I, 114N = 712I, 115N = 152I, 116N = 754I, 125N = 365I, 131N = 364I, 132N = 546I, 134N = 223I, 143N = 412I, 156N = 653I.
 
-**Themes.** Menu → Radio Setting → **16 Theme**: Stock (blue/white), Dark, or Tactical (dark olive/brown).
+**Themes.** Menu → Radio Setting → **16 Theme**: Stock (blue/white), Dark, Tactical (dark olive/brown), or Ghost (green on dark teal, transmit shown in lime; fork only, see [GHOST.md](GHOST.md)).
 The whole screen follows the theme, including the menus. It is saved across power-off, and Stock is the default.
 
 **Display.** Frequencies show 4 decimal places. The S-meter is at the top in every view, and the VFO cards
