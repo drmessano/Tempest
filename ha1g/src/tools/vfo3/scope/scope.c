@@ -908,6 +908,7 @@ static void panel_paint(u8 slot,int kind){   /* kind 0 stock colours, 1 green (R
   int sel = (slot==SELSLOT);
   u32 bg = kind==2? C_TXP : kind? C_RX : sel? C_PSEL : 0xFFFFFFFFu;
   u32 fg = (kind||sel)? 0xFFFFFFFFu : 0xFF000000u;
+  if (kind && S->theme==3) fg=TRAW(0xFF05100Cu);   /* Ghost: dark text on the bright RX / TX panels (set explicitly, the widgets' draw order cannot be relied on) */
   u32 h=WM_GetDlgItem(S->hdlg,0x85b+slot); if (h) WIN_SetBkColor(h,bg);
   for (int g=0;g<13;g++){ u32 t=WM_GetDlgItem(S->hdlg,(int)PANEL_IDS[g*3+slot]); if (t) TEXT_SetColor(t,fg); }
 }
