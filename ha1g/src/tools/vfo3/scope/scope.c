@@ -1134,6 +1134,7 @@ static void tag_cb(wmmsg_t *m){
     int green = S->layout>=2 && S->rxslot==(k? S->bw_slot : S->tag_slot) && S->hlcol==1;   /* panel already green: white tag */
     u32 bg= green? 0xFFFFFFFFu : C_RX, fg= green? C_RX : 0xFFFFFFFFu;
     if (k? bw_warn() : tone_warn()){ bg=C_AMB; fg=0xFF000000u; }     /* signal is not what the channel is set to (D038: tone too) */
+    if (S->theme==3) fg=TRAW(0xFF05100Cu);                    /* Ghost: the tag box is always a bright colour, text is black */
     fill(bg,0,0,w,h);
     GUI_SetFont((S->layout==3 || (k && CFG.bw_diag))? FONT8 : FONT10); GUI_SetTextMode(2); GUI_SetColor(fg);
     text(b,0,0,w,h,2|12);                                    /* centred both ways */
