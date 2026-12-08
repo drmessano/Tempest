@@ -10,7 +10,8 @@ A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Sett
 | **Transmit** | `#D5FF77` |
 | Other accents | `#94FD7C`, `#5AC76C`, `#4EB086` |
 | Background and inactive VFO | `#05100C` (black) |
-| Active VFO, header and selected bars (same as the Menu/Exit bar) | `#10322A` |
+| Active VFO and selected menu row | `#75F271` bar with black text (inverse of the inactive VFO) |
+| Header and Menu/Exit bar | `#10322A` |
 | Waterfall | dark teal up through the palette to `#D5FF77` |
 
 There is no red: transmit is the lime (the brightest colour on screen). Stock, Dark and Tactical are unchanged.

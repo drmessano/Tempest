@@ -84,7 +84,7 @@ typedef struct {
   u32 away;
   u32 hdlg;
   s32 corr;
-  u8 rx, rxshown, pad2, pad3;
+  u8 rx, rxshown, bkblue, pad3;   /* bkblue: Ghost, last background mapped was the blue class (active VFO / selection bar) -> its white text turns dark */
   u32 hw_bline;
   s16 other_dbm;       /* dual watch: last reading while parked on the non-selected VFO */
   u8 settle, scope_off; /* ticks to skip after a stock freq change; scope hidden + sweep stopped */
@@ -530,8 +530,8 @@ static const theme_t THEMES[3]={
   { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
     {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
     {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
-  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text everywhere, TX lime; active VFO = softkey-bar teal, inactive VFO = black */
-    {{16,50,42},{16,50,42},{5,16,12},{86,104,16},{86,100,30}},
+  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text, TX lime; inactive VFO = green on black, active VFO / selection bar = black on that green */
+    {{117,242,113},{16,50,42},{5,16,12},{86,104,16},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
 };
 #define TH_SIG 0x050206u
@@ -550,12 +550,14 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
   if (b>mx) mx=b; if (b<mn) mn=b;
   if (mx-mn<40 || (mx-mn)*3<mx){                /* neutral: white <-> background, black <-> text */
     u32 L=(r*77+g*150+b*29)>>8;
-    o = (!bgp && L>=245)? th_rgb(t->hi,255) : th_lerp(t->fg,t->bg,L);
+    if (bgp && S->theme==3) S->bkblue=0;
+    o = (!bgp && L>=245)? th_rgb(S->theme==3 && S->bkblue? t->bg : t->hi,255) : th_lerp(t->fg,t->bg,L);
   } else {
     int k;
     if (b==mx) k = g*8>b*5? 1 : 0;              /* cyan / blue */
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
+    if (bgp && S->theme==3) S->bkblue=(k==0);
     o = th_rgb(bgp? t->cb[k] : t->cf[k], (mx+255)/2);
   }
   return (o&~TH_SIGM)|TH_SIG;
