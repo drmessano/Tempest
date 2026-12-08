@@ -530,8 +530,8 @@ static const theme_t THEMES[3]={
   { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
     {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
     {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
-  { {5,16,12},{117,242,113},{213,255,119},                                    /* Ghost: greens #75F271 text, #D5FF77 highlights, TX lime, dark teal panels */
-    {{28,84,64},{16,50,42},{38,104,56},{86,104,16},{86,100,30}},
+  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text everywhere, TX lime; active VFO = softkey-bar teal, inactive VFO = black */
+    {{16,50,42},{16,50,42},{5,16,12},{86,104,16},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
 };
 #define TH_SIG 0x050206u
@@ -612,7 +612,12 @@ static u32 lum(u32 c){ return ((c>>16)&255)*3+((c>>8)&255)*6+(c&255); }   /* 0..
 static u32 mix(u32 a,u32 b){ /* 3/4 a + 1/4 b */
   u32 r=0xFF000000u; for (int s=0;s<24;s+=8){ u32 x=((a>>s)&255)*3+((b>>s)&255); r|=((x/4)&255)<<s; } return r; }
 /* D020: empty meter bar = mix of the themed background and text colours */
-static u32 th_mix(u32 bg,u32 fg){ return S->theme? TRAW(mix(th_map(bg,1),th_map(fg,0))) : mix(bg,fg); }
+static u32 th_mix(u32 bg,u32 fg){
+  u32 a=th_map(bg,1), b=th_map(fg,0);
+  if (S->theme==3){                              /* Ghost: empty meter = 60% text colour (brighter than the 25% of the other themes) */
+    u32 r=0xFFFFFFFFu; for (int s=0;s<24;s+=8) r=(r&~(255u<<s))|(((((a>>s)&255)*2+((b>>s)&255)*3)/5)<<s);
+    return TRAW(r); }
+  return S->theme? TRAW(mix(a,b)) : mix(bg,fg); }
 
 /* ---- transmit strip: replaces the meter while PTT is held (no SWR hardware on this radio) ----
    power level from the channel record (byte 0x0f bits 3-2: 0 L, 1 M, 2 H), battery voltage from the
