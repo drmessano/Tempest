@@ -84,7 +84,7 @@ typedef struct {
   u32 away;
   u32 hdlg;
   s32 corr;
-  u8 rx, rxshown, bkbright, pad3;   /* bkbright: Ghost, last background mapped was the blue or red class (active VFO, selection bar, TX panel) -> its white text turns dark */
+  u8 rx, rxshown, bkbright, pad3;   /* bkbright: Ghost, last background mapped was the green (RX panel) or red (TX panel) class -> its white text turns dark */
   u32 hw_bline;
   s16 other_dbm;       /* dual watch: last reading while parked on the non-selected VFO */
   u8 settle, scope_off; /* ticks to skip after a stock freq change; scope hidden + sweep stopped */
@@ -530,8 +530,8 @@ static const theme_t THEMES[3]={
   { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
     {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
     {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
-  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text; TX = lime panel with black text; inactive VFO = green on black, active VFO / selection bar = black on that green */
-    {{117,242,113},{16,50,42},{5,16,12},{213,255,119},{86,100,30}},
+  { {5,16,12},{117,242,113},{213,255,119},                                    /* Ghost: idle panels black; selected VFO lime text, others green text; receiving panel = #75F271 with black text; TX panel = lime with black text */
+    {{5,16,12},{16,50,42},{117,242,113},{213,255,119},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
 };
 #define TH_SIG 0x050206u
@@ -558,7 +558,7 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
     u32 sc=(mx+255)/2;
-    if (bgp && S->theme==3){ S->bkbright=(k==0||k==3); if (k==3) sc=255; }   /* Ghost: blue and red backgrounds are bright (green / lime), full strength */
+    if (bgp && S->theme==3){ S->bkbright=(k==2||k==3); if (k==2||k==3) sc=255; }   /* Ghost: green (RX) and red (TX) backgrounds are bright (green / lime), full strength */
     o = th_rgb(bgp? t->cb[k] : t->cf[k], sc);
   }
   return (o&~TH_SIGM)|TH_SIG;
@@ -1210,7 +1210,7 @@ __attribute__((minsize)) static void bs_list_cb(wmmsg_t *m){
   GUI_SetFont(FONT10); GUI_SetTextMode(2);
   for (int i=top;i<n;i++){
     int y=(i-top)*14, cur=(i==S->pg_val);
-    if (cur) fill(TBG(C_BAR),0,y,139,y+13);                 /* selection bar, drawn by us (white text on top) */
+    if (cur) fill(S->theme==3? TRAW(0xFF10322Au) : TBG(C_BAR),0,y,139,y+13);                 /* selection bar, drawn by us (white text on top) */
     if (i==saved) for (int r=0;r<6;r++) for (int c=0;c<7;c++) if (TICK[r]>>c&1) fill(cur? 0xFFFFFFFFu : 0xFF009600u,3+c,y+4+r,3+c,y+4+r);
     GUI_SetColor(cur? 0xFFFFFFFFu : C_FG); text(pg_txt(i),13,y+2,136,y+12,0);
     if (!S->pg_which){ GUI_SetColor(cur? 0xFFFFFFFFu : C_DIM); text(BS_STEP[i],13,y+2,136,y+12,1); }

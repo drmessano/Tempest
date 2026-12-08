@@ -28,15 +28,15 @@ for th,name,model in ((1,'Dark',P.DARK),(3,'Ghost',P.GHOST),(0,'Stock',None)):
             if not good: ok=False; print('MISMATCH',name,c,bgp,got,exp)
     print(('OK   ' if ok else 'FAIL '),name)
 mu.mem_write(S+THEME,bytes([4])); v=run(SYM['th_map'],(0xFFFFFFFF,0)); print('theme 4 (invalid) leaves colour alone:',v==0xFFFFFFFF); ok&=(v==0xFFFFFFFF)
-# Ghost: white text turns dark only straight after a blue-class background (active VFO / selection bar)
+# Ghost: white text turns dark only straight after a green (RX) or red (TX) background
 mu.mem_write(S+THEME,bytes([3]))
 def rgb(v): return ((v>>16)&255,(v>>8)&255,v&255)
 def near(a,b): return all(abs(x-y)<=8 for x,y in zip(a,b))
 W=0xFFFFFFFF
-for first,expect,label in (((0xFF0000FF,1),P.GHOST['bg'],'after blue bg: white text dark'),
+for first,expect,label in (((0xFF0000FF,1),P.GHOST['hi'],'after blue bg (selected VFO): white text lime'),
                            ((0xFFC80000,1),P.GHOST['bg'],'after red (TX) bg: white text dark'),
-                           ((0xFF00A000,1),P.GHOST['hi'],'after green bg: white text green'),
-                           ((0xFFFFFFFF,1),P.GHOST['hi'],'after white bg: white text green')):
+                           ((0xFF00A000,1),P.GHOST['bg'],'after green (RX) bg: white text dark'),
+                           ((0xFFFFFFFF,1),P.GHOST['hi'],'after white bg: white text lime')):
     run(SYM['th_map'],first); got=rgb(run(SYM['th_map'],(W,0)))
     good=near(got,expect); ok&=good; print(('OK   ' if good else 'FAIL '),label,got)
 print('ALL OK' if ok else 'FAILED'); sys.exit(0 if ok else 1)
