@@ -84,7 +84,7 @@ typedef struct {
   u32 away;
   u32 hdlg;
   s32 corr;
-  u8 rx, rxshown, bkblue, pad3;   /* bkblue: Ghost, last background mapped was the blue class (active VFO / selection bar) -> its white text turns dark */
+  u8 rx, rxshown, bkbright, pad3;   /* bkbright: Ghost, last background mapped was the blue or red class (active VFO, selection bar, TX panel) -> its white text turns dark */
   u32 hw_bline;
   s16 other_dbm;       /* dual watch: last reading while parked on the non-selected VFO */
   u8 settle, scope_off; /* ticks to skip after a stock freq change; scope hidden + sweep stopped */
@@ -530,8 +530,8 @@ static const theme_t THEMES[3]={
   { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
     {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
     {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
-  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text, TX lime; inactive VFO = green on black, active VFO / selection bar = black on that green */
-    {{117,242,113},{16,50,42},{5,16,12},{86,104,16},{86,100,30}},
+  { {5,16,12},{117,242,113},{117,242,113},                                    /* Ghost: green #75F271 text; TX = lime panel with black text; inactive VFO = green on black, active VFO / selection bar = black on that green */
+    {{117,242,113},{16,50,42},{5,16,12},{213,255,119},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
 };
 #define TH_SIG 0x050206u
@@ -550,15 +550,16 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
   if (b>mx) mx=b; if (b<mn) mn=b;
   if (mx-mn<40 || (mx-mn)*3<mx){                /* neutral: white <-> background, black <-> text */
     u32 L=(r*77+g*150+b*29)>>8;
-    if (bgp && S->theme==3) S->bkblue=0;
-    o = (!bgp && L>=245)? th_rgb(S->theme==3 && S->bkblue? t->bg : t->hi,255) : th_lerp(t->fg,t->bg,L);
+    if (bgp && S->theme==3) S->bkbright=0;
+    o = (!bgp && L>=245)? th_rgb(S->theme==3 && S->bkbright? t->bg : t->hi,255) : th_lerp(t->fg,t->bg,L);
   } else {
     int k;
     if (b==mx) k = g*8>b*5? 1 : 0;              /* cyan / blue */
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
-    if (bgp && S->theme==3) S->bkblue=(k==0);
-    o = th_rgb(bgp? t->cb[k] : t->cf[k], (mx+255)/2);
+    u32 sc=(mx+255)/2;
+    if (bgp && S->theme==3){ S->bkbright=(k==0||k==3); if (k==3) sc=255; }   /* Ghost: blue and red backgrounds are bright (green / lime), full strength */
+    o = th_rgb(bgp? t->cb[k] : t->cf[k], sc);
   }
   return (o&~TH_SIGM)|TH_SIG;
 }
@@ -574,6 +575,7 @@ static void th_install(void){ if (TH_PTR!=(u32)TH_API) TH_PTR=(u32)TH_API; }
 /* tags for our own drawing (only when a theme is on, so Stock draws exactly as before) */
 static u32 TBG(u32 c){ return S->theme? (c&0xFFFFFFu)|0xFE000000u : c; }   /* background rule */
 static u32 TRAW(u32 c){ return S->theme? (c&0xFFFFFFu)|0xFD000000u : c; }  /* final colour */
+#define WHT_ON_ACC (S->theme==3? TRAW(0xFF05100Cu) : 0xFFFFFFFFu)           /* Ghost: text on the bright TX / RX badges is dark */
 
 /* ---------------- drawing --------------------------------------------------- */
 #define C_BG    0xFFFFFFFFu
@@ -678,7 +680,7 @@ __attribute__((minsize)) static void draw_meter(int w){
     GUI_SetFont(FONT8); GUI_SetTextMode(2); GUI_SetColor(fg);
     text("1W",t1-10,8,t1+10,15,2); text("M",t2-6,8,t2+6,15,2); text("5W",t3-20,8,t3+1,15,1);
     char b[10]; batt_text(b); text(b,w-38,0,w-1,10,1);
-    fill(C_SOVER,w-24,8,w-2,15); GUI_SetColor(0xFFFFFFFFu); text("TX",w-24,8,w-2,15,2);
+    fill(C_SOVER,w-24,8,w-2,15); GUI_SetColor(WHT_ON_ACC); text("TX",w-24,8,w-2,15,2);
     vfo_card(bg);
     return;
   }
@@ -698,7 +700,7 @@ __attribute__((minsize)) static void draw_meter(int w){
     fill(fg,t20,by1+1,t20,by1+1); fill(fg,t40,by1+1,t40,by1+1);
     GUI_SetColor(fg); text("+20",t20-11,8,t20+11,15,2); text("+40",t40-22,8,t40+1,15,1);
     sname_t(d<=-199?-2000:mt,b); GUI_SetColor(fg); text(b,w-38,0,w-1,10,1);
-    if (S->rx){ fill(C_RX,w-24,8,w-2,15); GUI_SetColor(0xFFFFFFFFu);
+    if (S->rx){ fill(C_RX,w-24,8,w-2,15); GUI_SetColor(WHT_ON_ACC);
       b[0]='R'; b[1]='X'; b[2]=vl; b[3]=0; text(b,w-24,8,w-2,15,2); }
     vfo_card(bg);
   }
@@ -756,7 +758,7 @@ __attribute__((minsize)) static void draw_wf(void){
   if (S->scope_center){ fmt_f(S->scope_center,b); GUI_SetColor(0xFF78E1FFu); text(b,1,1,52,9,0); }
   if (f){ fmt_f(f,b); GUI_SetColor(0xFFFFFFFFu); text(b,107,1,159,9,1); }
   { char t[16];
-    if (!S->txon && tone_label(t)){ int y=tone_warn(); fill(y? C_AMB : C_RX,53,0,106,9); GUI_SetColor(y? 0xFF000000u : 0xFFFFFFFFu); text(t,53,1,106,9,2); } }
+    if (!S->txon && tone_label(t)){ int y=tone_warn(); fill(y? C_AMB : C_RX,53,0,106,9); GUI_SetColor(y? 0xFF000000u : WHT_ON_ACC); text(t,53,1,106,9,2); } }
   draw_scope(10,25,0);
   for (int t=0;t<3;t++){ int mx=x0+S->mk*bw+1; fill(0xFFE00000u,mx-2+t,10+t,mx+2-t,10+t); }   /* D010: red marker triangle */
   fill(TBG(C_BG),0,26,x0-1,95); fill(TBG(C_BG),x0+bw*n,26,159,95);

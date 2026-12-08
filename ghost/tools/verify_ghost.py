@@ -34,6 +34,7 @@ def rgb(v): return ((v>>16)&255,(v>>8)&255,v&255)
 def near(a,b): return all(abs(x-y)<=8 for x,y in zip(a,b))
 W=0xFFFFFFFF
 for first,expect,label in (((0xFF0000FF,1),P.GHOST['bg'],'after blue bg: white text dark'),
+                           ((0xFFC80000,1),P.GHOST['bg'],'after red (TX) bg: white text dark'),
                            ((0xFF00A000,1),P.GHOST['hi'],'after green bg: white text green'),
                            ((0xFFFFFFFF,1),P.GHOST['hi'],'after white bg: white text green')):
     run(SYM['th_map'],first); got=rgb(run(SYM['th_map'],(W,0)))
