@@ -36,7 +36,7 @@ for TH,GM in ((3,P.GHOST),(2,P.CRIMSON)):
   W=0xFFFFFFFF
   for first,expect,label in (((0xFF0000FF,1),GM['hi'],'after blue bg (selected VFO): white text lime'),
                              ((0xFFC80000,1),GM['bg'],'after red (TX) bg: white text dark'),
-                             ((0xFF00A000,1),GM['bg'],'after green (RX) bg: white text dark'),
+                             ((0xFF00A000,1),GM['bg'] if TH==3 else GM['fg'],'after green (RX) bg: white text dark (Ghost) / red (Crimson)'),
                              ((0xFFFFFFFF,1),GM['hi'],'after white bg: white text lime')):
       run(SYM['th_map'],first); got=rgb(run(SYM['th_map'],(W,0)))
       good=near(got,expect); ok&=good; print(('OK   ' if good else 'FAIL '),label,got)
