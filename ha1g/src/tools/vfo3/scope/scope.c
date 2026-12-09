@@ -558,7 +558,10 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
     u32 sc=(mx+255)/2;
-    if (bgp && S->theme==3){ S->bkbright=(k==2||k==3); if (k==2||k==3) sc=255; }   /* Ghost: green (RX) and red (TX) backgrounds are bright (green / lime), full strength */
+    if (bgp && S->theme==3){ S->bkbright=(k==2||k==3); if (k==2||k==3) sc=255;
+      if (k==1){                                /* Ghost: the Menu / Exit soft-key bar (cyan header, clip top y>=90) has no fill; title bars keep theirs */
+        const s16 *cr=*(const s16*const volatile*)0x1fffabccu;
+        if (((u32)cr>>24)==0x1f||((u32)cr>>24)==0x20){ if (cr[5]>=90) return (th_rgb(t->bg,255)&~TH_SIGM)|TH_SIG; } } }   /* Ghost: green (RX) and red (TX) backgrounds are bright (green / lime), full strength */
     o = th_rgb(bgp? t->cb[k] : t->cf[k], sc);
   }
   return (o&~TH_SIGM)|TH_SIG;
@@ -701,8 +704,16 @@ __attribute__((minsize)) static void draw_meter(int w){
   if (S->layout>=1) fill(TBG(C_BG),0,0,w-1,15);   /* D047: plain strip in the single-VFO view too */
   fill(th_mix(bg,fg),bx,by0,bx+bw-1,by1);
   if (x>0){
-    fill(C_SM,bx,by0,bx+(x<x9?x:x9)-1,by1);
-    if (x>x9) fill(C_SOVER,bx+x9,by0,bx+x-1,by1);
+    if (S->theme==3){                /* Ghost: ramp, brighter with strength: S1-3 teal-green, S3-6 text green, S6-9 light green, S9+ lime */
+      static const s8 zd[4]={-141,-129,-111,-93};
+      static const u32 zc[4]={0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u};
+      for (int k=0;k<4;k++){ int a=dbm_x(zd[k],bw), b=k<3? dbm_x(zd[k+1],bw) : x;
+        if (b>x) b=x;
+        if (b>a) fill(TRAW(zc[k]),bx+a,by0,bx+b-1,by1); }
+    } else {
+      fill(C_SM,bx,by0,bx+(x<x9?x:x9)-1,by1);
+      if (x>x9) fill(C_SOVER,bx+x9,by0,bx+x-1,by1);
+    }
   }
   {
     static const s8 tk[]={1,3,5,7,9};
