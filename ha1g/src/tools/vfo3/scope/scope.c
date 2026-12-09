@@ -569,6 +569,20 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
 void th_setcolor(u32 c){ TH_SETCOLOR(th_map(c,0)); }
 void th_setbk(u32 c){ TH_SETBK(th_map(c,1)); }
 u32 th_pal(u32 c){ return TH_C2I(th_map(c,0)); }       /* 0x45c40: bitmap palette entry -> index */
+#define TH_C565     FN(0x45cb4,u32(*)(u32))     /* stock RGB565 -> colour for true-colour icons (menu / status icons, 0x4e1b8 draw method) */
+#define TH_C565B    FN(0x45c84,u32(*)(u32))     /* same, the other draw method (0x4e198) */
+/* 0x4e1d4 / 0x4e1b4: the icon draw methods call these per pixel; they bypass the colour API, so Ghost maps here.
+   The icons are drawn for a white screen (blue / black / red glyphs, white filler).  Ghost: white = background,
+   everything else goes through the normal foreground mapping (blue / black -> text green, red -> lime).  Stateless
+   (no bkbright change).  Other themes keep the stock colours. */
+static u32 th_icon(u32 c,u32(*stock)(u32)){
+  c=stock(c);
+  if (S->magic!=SMAGIC || S->theme!=3) return c;
+  if ((c&255)>=0xE0 && ((c>>8)&255)>=0xE0 && ((c>>16)&255)>=0xE0) return (th_rgb(THEMES[2].bg,255)&~TH_SIGM)|TH_SIG;
+  return th_map(c,0);
+}
+u32 th_c565(u32 c){ return th_icon(c,TH_C565); }
+u32 th_c565b(u32 c){ return th_icon(c,TH_C565B); }
 const u32 TH_API[3]={(u32)th_setcolor, (u32)th_setbk, 0x55019};
 #define TH_PTR (*(volatile u32*)0x1fffafdc)
 static void th_install(void){ if (TH_PTR!=(u32)TH_API) TH_PTR=(u32)TH_API; }

@@ -34,6 +34,9 @@ cd ha1uv/src && ./build_dev.sh /path/to/HA1UV_V1.01.14.002_20260422.bin out --te
 
 On macOS (Apple clang, no `ld.lld`/`llvm-objcopy`/`llvm-nm`) it was built with Zig's `ld.lld` and `objcopy` plus `ghost/tools/nm.py` standing in for `llvm-nm`, and Keystone running as x86_64 under Rosetta. That build is **not byte-identical** to the release (different compiler), but the unmodified source built the same way passes all the emulator tests, as do both Ghost builds.
 
+## Icons
+The 30 true-colour menu and status icons (antenna, signal bars, speaker, lock, headphones, arrows, weather and so on) are drawn for a white screen and bypass the colour API, so Ghost recolours them in the pixel converter: white becomes the background, blue and black glyphs become the text green, red and yellow details become lime. Other themes draw them as stock.
+
 ## Flashing
 `ghost/flasher.html` is the stock flasher page with both Ghost patches (`P003-Ghost`, `P003U-Ghost`) embedded; `ghost/*.json` are the same patches on their own. Open the page in Chrome or Edge and pick your own stock V1.01.14.002 file. The patches contain no Retevis code; built `.bin` files do, so they are not in this repository.
 

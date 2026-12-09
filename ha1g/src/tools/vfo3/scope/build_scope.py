@@ -77,6 +77,8 @@ put(0x15aa2,asm('cmp r7, #0xe',0x15aa2),asm('cmp r7, #0x10',0x15aa2))
 # D020: themes - bitmap palette entries are recoloured too (GUI palette -> index loop at 0x45c3c);
 # the colour-API pointer 0x1fffafdc is redirected at run time by th_install() (scope.c)
 put(0x45c40,asm('bl #0x45718',0x45c40),asm(f'bl #{SYM["th_pal"]}',0x45c40))
+put(0x4e1d4,struct.pack('<I',0x45cb5),struct.pack('<I',SYM['th_c565']|1))   # true-colour icons follow the Ghost theme (0x4e1b8 draw method)
+put(0x4e1b4,struct.pack('<I',0x45c85),struct.pack('<I',SYM['th_c565b']|1))   # ... and the 0x4e198 method
 # D003: side keys as PTT by VFO view (side-key translator) + which VFO each PTT keys (PTT handler)
 # D006: the lock check result (cbz r0 at 0x36794) goes through lock_glue first, so a side key held as PTT
 # is released even while the keypad is locked; lock_glue then continues in side_glue
