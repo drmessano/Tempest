@@ -98,7 +98,7 @@ typedef struct {
   u8 ptt_mine, txvfo, txset, hlcol;       /* next 0xd press is ours; VFO that transmits (valid if txset); panel colour 1 green 2 red */
   u8 txidle, rebuild, wf, wfnew;      /* D008: rebuild = re-create the 3-VFO screen on the next tick; D009: waterfall shown, new row to draw */
   u32 hw_wf; u32 wfhead;              /* D009: waterfall window, newest history row */
-  u8 mk, mkhold, mklast, theme;       /* D010: marker bar; odd ticks holding a position (0=follows strongest). D015: mklast = strong peak seen last sweep (0xff none). D020: theme 0 Stock 1 Dark 2 Tactical 3 Ghost */
+  u8 mk, mkhold, mklast, theme;       /* D010: marker bar; odd ticks holding a position (0=follows strongest). D015: mklast = strong peak seen last sweep (0xff none). D020: theme 0 Stock 1 Dark 2 Crimson 3 Ghost */
   u32 pg_ov;                          /* D012: Band Scope / Side Key PTT list overlay window (repainted on selection change) */
   /* D021: live CTCSS/DCS decode while receiving */
   u8 tn_kind, tn_scan, tn_rxt, tn_hold;  /* 0 none, 1 CTCSS, 2 DCS N, 3 DCS I; REG_51 in scan mode by us; odd ticks receiving; odd ticks to keep the label after RX */
@@ -509,7 +509,7 @@ void scope_tick(u8 *r){
 }
 
 
-/* ---------------- D020: themes (Radio Setting -> 16 Theme: Stock / Dark / Tactical) -----------------
+/* ---------------- D020: themes (Radio Setting -> 16 Theme: Stock / Dark / Crimson / Ghost) -----------------
    Every emWin colour goes through LCD_SetColor (0x46084) / LCD_SetBkColor (0x46014), which call through
    the colour-API pointer at RAM 0x1fffafdc (stock -> flash table 0x6f3a4: SetColor 0x55009, SetBkColor
    0x54f51, SetDrawMode 0x55029).  th_install() points it at TH_API, whose two wrappers recolour each
@@ -527,9 +527,9 @@ static const theme_t THEMES[3]={
   { {14,16,20},{215,220,228},{235,240,250},                                   /* Dark */
     {{28,48,92},{30,36,48},{0,84,36},{118,0,0},{100,90,0}},
     {{100,140,225},{0,130,170},{0,150,55},{200,40,40},{190,170,0}} },
-  { {22,20,14},{196,186,146},{222,214,176},                                   /* Tactical */
-    {{58,68,36},{48,42,28},{34,78,26},{110,34,18},{110,96,30}},
-    {{150,138,82},{190,150,40},{84,130,40},{170,60,30},{200,170,60}} },
+  { {18,4,4},{240,80,70},{255,190,130},                                       /* Crimson: black and red; selected VFO amber text, others red text; receiving panel = red with black text; TX panel = amber with black text */
+    {{18,4,4},{66,14,14},{240,80,70},{255,190,130},{120,60,20}},
+    {{240,80,70},{255,120,92},{255,150,110},{255,190,130},{255,190,130}} },
   { {5,16,12},{117,242,113},{213,255,119},                                    /* Ghost: idle panels black; selected VFO lime text, others green text; receiving panel = #75F271 with black text; TX panel = lime with black text */
     {{5,16,12},{16,50,42},{117,242,113},{213,255,119},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
@@ -550,15 +550,15 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
   if (b>mx) mx=b; if (b<mn) mn=b;
   if (mx-mn<40 || (mx-mn)*3<mx){                /* neutral: white <-> background, black <-> text */
     u32 L=(r*77+g*150+b*29)>>8;
-    if (bgp && S->theme==3) S->bkbright=0;
-    o = (!bgp && L>=245)? th_rgb(S->theme==3 && S->bkbright? t->bg : t->hi,255) : th_lerp(t->fg,t->bg,L);
+    if (bgp && S->theme>=2) S->bkbright=0;
+    o = (!bgp && L>=245)? th_rgb(S->theme>=2 && S->bkbright? t->bg : t->hi,255) : th_lerp(t->fg,t->bg,L);
   } else {
     int k;
     if (b==mx) k = g*8>b*5? 1 : 0;              /* cyan / blue */
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
     u32 sc=(mx+255)/2;
-    if (bgp && S->theme==3){ S->bkbright=(k==2||k==3); if (k==2||k==3) sc=255;
+    if (bgp && S->theme>=2){ S->bkbright=(k==2||k==3); if (k==2||k==3) sc=255;
       if (k==1){                                /* Ghost: the Menu / Exit soft-key bar (cyan header, clip top y>=90) has no fill; title bars keep theirs */
         const s16 *cr=*(const s16*const volatile*)0x1fffabccu;
         if (((u32)cr>>24)==0x1f||((u32)cr>>24)==0x20){ if (cr[5]>=90) return (th_rgb(t->bg,255)&~TH_SIGM)|TH_SIG; } } }   /* Ghost: green (RX) and red (TX) backgrounds are bright (green / lime), full strength */
@@ -580,8 +580,8 @@ u32 th_pal(u32 c){ return TH_C2I(th_map(c,0)); }       /* 0x45c50: bitmap palett
    (no bkbright change).  Other themes keep the stock colours. */
 static u32 th_icon(u32 c,u32(*stock)(u32)){
   c=stock(c);
-  if (S->magic!=SMAGIC || S->theme!=3) return c;
-  if ((c&255)>=0xE0 && ((c>>8)&255)>=0xE0 && ((c>>16)&255)>=0xE0) return (th_rgb(THEMES[2].bg,255)&~TH_SIGM)|TH_SIG;
+  if (S->magic!=SMAGIC || S->theme<2) return c;
+  if ((c&255)>=0xE0 && ((c>>8)&255)>=0xE0 && ((c>>16)&255)>=0xE0) return (th_rgb(THEMES[S->theme-1].bg,255)&~TH_SIGM)|TH_SIG;
   return th_map(c,0);
 }
 u32 th_c565(u32 c){ return th_icon(c,TH_C565); }
@@ -592,7 +592,10 @@ static void th_install(void){ if (TH_PTR!=(u32)TH_API) TH_PTR=(u32)TH_API; }
 /* tags for our own drawing (only when a theme is on, so Stock draws exactly as before) */
 static u32 TBG(u32 c){ return S->theme? (c&0xFFFFFFu)|0xFE000000u : c; }   /* background rule */
 static u32 TRAW(u32 c){ return S->theme? (c&0xFFFFFFu)|0xFD000000u : c; }  /* final colour */
-#define WHT_ON_ACC (S->theme==3? TRAW(0xFF05100Cu) : 0xFFFFFFFFu)           /* Ghost: text on the bright TX / RX badges is dark */
+#define GL (S->theme>=2)                                                        /* Ghost-style themes: 2 Crimson, 3 Ghost (bright RX / TX panels, strength ramp, recoloured icons) */
+#define GDARK (S->theme==3? 0xFF05100Cu : 0xFF120404u)                          /* the theme's black */
+#define GBAR  (S->theme==3? 0xFF10322Au : 0xFF420E0Eu)                          /* header / selection bar / empty meter */
+#define WHT_ON_ACC (GL? TRAW(GDARK) : 0xFFFFFFFFu)                              /* Ghost / Crimson: text on the bright TX / RX badges is dark */
 
 /* ---------------- drawing --------------------------------------------------- */
 #define C_BG    0xFFFFFFFFu
@@ -635,7 +638,7 @@ static u32 mix(u32 a,u32 b){ /* 3/4 a + 1/4 b */
 /* D020: empty meter bar = mix of the themed background and text colours */
 static u32 th_mix(u32 bg,u32 fg){
   u32 a=th_map(bg,1), b=th_map(fg,0);
-  if (S->theme==3){                              /* Ghost: empty meter = 60% text colour (brighter than the 25% of the other themes) */
+  if (GL){                                       /* Ghost / Crimson: empty meter = 60% text colour (brighter than the 25% of the other themes) */
     u32 r=0xFFFFFFFFu; for (int s=0;s<24;s+=8) r=(r&~(255u<<s))|(((((a>>s)&255)*2+((b>>s)&255)*3)/5)<<s);
     return TRAW(r); }
   return S->theme? TRAW(mix(a,b)) : mix(bg,fg); }
@@ -702,14 +705,14 @@ __attribute__((minsize)) static void draw_meter(int w){
     return;
   }
   if (S->layout>=1) fill(TBG(C_BG),0,0,w-1,15);   /* D047: plain strip in the single-VFO view too */
-  fill(S->theme==3? TRAW(0xFF10322Au) : th_mix(bg,fg),bx,by0,bx+bw-1,by1);   /* Ghost: dark trough so the strength ramp stands out */
+  fill(GL? TRAW(GBAR) : th_mix(bg,fg),bx,by0,bx+bw-1,by1);   /* Ghost: dark trough so the strength ramp stands out */
   if (x>0){
-    if (S->theme==3){                /* Ghost: ramp, brighter with strength: S1-3 teal-green, S3-6 text green, S6-9 light green, S9+ lime */
+    if (GL){                         /* Ghost / Crimson: ramp, brighter with strength: S1-3 teal-green, S3-6 text green, S6-9 light green, S9+ lime */
       static const s16 zd[4]={-141,-129,-111,-93};
-      static const u32 zc[4]={0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u};
+      static const u32 zc[2][4]={{0xFFB0302Cu,0xFFF05046u,0xFFFF8054u,0xFFFFC88Cu},{0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};
       for (int k=0;k<4;k++){ int a=dbm_x(zd[k],bw), b=k<3? dbm_x(zd[k+1],bw) : x;
         if (b>x) b=x; else if (k<3) b--;                 /* 1 px gap at S3 / S6 / S9 when the fill goes past it */
-        if (b>a) fill(TRAW(zc[k]),bx+a,by0,bx+b-1,by1); }
+        if (b>a) fill(TRAW(zc[S->theme==3][k]),bx+a,by0,bx+b-1,by1); }
     } else {
       fill(C_SM,bx,by0,bx+(x<x9?x:x9)-1,by1);
       if (x>x9) fill(C_SOVER,bx+x9,by0,bx+x-1,by1);
@@ -765,7 +768,7 @@ __attribute__((minsize)) static void draw_scope(int y0,int y1,int ly){
    (newest on top), span labels.  Equal neighbouring cells are drawn as one rectangle. */
 static const u32 WF_PAL[4][8]={{0xFF000028u,0xFF001E8Cu,0xFF005ADCu,0xFF00BEE6u,0xFF78E678u,0xFFFAE600u,0xFFFF8C00u,0xFFFF1E00u},
   {0xFF000000u,0xFF000E3Cu,0xFF00286Eu,0xFF005F78u,0xFF37783Cu,0xFF8C7D00u,0xFF965000u,0xFF961400u},   /* D020 Dark */
-  {0xFF080804u,0xFF1C220Eu,0xFF2E4616u,0xFF506E1Eu,0xFF829628u,0xFFBEAA32u,0xFFDC9628u,0xFFEBD78Cu},
+  {0xFF120404u,0xFF420E0Eu,0xFF6E1614u,0xFFA82C28u,0xFFD8403Au,0xFFF05046u,0xFFFF8054u,0xFFFFC88Cu},   /* Crimson: dark red up to amber */
   {0xFF05100Cu,0xFF10322Au,0xFF1C5440u,0xFF4EB086u,0xFF5AC76Cu,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};  /* Ghost: dark teal up through the palette to lime */
 /* D034: "146.52000" (5 decimals, as the waterfall has shown since D009) */
 __attribute__((minsize,noinline)) static void fmt_f(u32 f,char *b){
@@ -933,7 +936,7 @@ static void panel_paint(u8 slot,int kind){   /* kind 0 stock colours, 1 green (R
   int sel = (slot==SELSLOT);
   u32 bg = kind==2? C_TXP : kind? C_RX : sel? C_PSEL : 0xFFFFFFFFu;
   u32 fg = (kind||sel)? 0xFFFFFFFFu : 0xFF000000u;
-  if (kind && S->theme==3) fg=TRAW(0xFF05100Cu);   /* Ghost: dark text on the bright RX / TX panels (set explicitly, the widgets' draw order cannot be relied on) */
+  if (kind && GL) fg=TRAW(GDARK);   /* Ghost: dark text on the bright RX / TX panels (set explicitly, the widgets' draw order cannot be relied on) */
   u32 h=WM_GetDlgItem(S->hdlg,0x85b+slot); if (h) WIN_SetBkColor(h,bg);
   for (int g=0;g<13;g++){ u32 t=WM_GetDlgItem(S->hdlg,(int)PANEL_IDS[g*3+slot]); if (t) TEXT_SetColor(t,fg); }
 }
@@ -1159,7 +1162,7 @@ static void tag_cb(wmmsg_t *m){
     int green = S->layout>=2 && S->rxslot==(k? S->bw_slot : S->tag_slot) && S->hlcol==1;   /* panel already green: white tag */
     u32 bg= green? 0xFFFFFFFFu : C_RX, fg= green? C_RX : 0xFFFFFFFFu;
     if (k? bw_warn() : tone_warn()){ bg=C_AMB; fg=0xFF000000u; }     /* signal is not what the channel is set to (D038: tone too) */
-    if (S->theme==3) fg=TRAW(0xFF05100Cu);                    /* Ghost: the tag box is always a bright colour, text is black */
+    if (GL) fg=TRAW(GDARK);                    /* Ghost: the tag box is always a bright colour, text is black */
     fill(bg,0,0,w,h);
     GUI_SetFont((S->layout==3 || (k && CFG.bw_diag))? FONT8 : FONT10); GUI_SetTextMode(2); GUI_SetColor(fg);
     text(b,0,0,w,h,2|12);                                    /* centred both ways */
@@ -1180,7 +1183,7 @@ static u8 bs_current(void){
   return 2;
 }
 static const char *const PP_TXT[2]={"Off","On"};
-static const char *const TH_TXT[4]={"Stock","Dark","Tactical","Ghost"};   /* D020 */
+static const char *const TH_TXT[4]={"Stock","Dark","Crimson","Ghost"};   /* D020 */
 static const char *const SK_TXT[2]={"Show","Hide"};   /* D044 */
 static const char *const PD_TXT[8]={"Off","100 ms","150 ms","200 ms","250 ms","300 ms","400 ms","500 ms"};   /* D024 */
 static const u16 PD_MS[8]={0,100,150,200,250,300,400,500};
@@ -1189,7 +1192,7 @@ static u8 pg_n(void){ return S->pg_which==4? 2 : S->pg_which==3? 8 : S->pg_which
 static const char *pg_txt(int i){ return S->pg_which==4? SK_TXT[i] : S->pg_which==3? PD_TXT[i] : S->pg_which==2? TH_TXT[i] : S->pg_which? PP_TXT[i] : BS_TXT[i]; }
 #define WM_InvalAll FN(0x498c6,void(*)(u32))   /* stock: invalidate a window and all its descendants */
 #define GUI_Exec    FN(0x41a24,int(*)(void))     /* stock: paint every invalid window now */
-/* D020: theme code in EEPROM 0xFC bits 5-6 (0 Stock, 1 Dark, 2 Tactical, 3 Ghost with bit 7 clear; blank 0xFF = Stock) */
+/* D020: theme code in EEPROM 0xFC bits 5-6 (0 Stock, 1 Dark, 2 Crimson, 3 Ghost with bit 7 clear; blank 0xFF = Stock) */
 __attribute__((minsize)) static void th_apply(u8 row){
   if (row>3) return;
   u8 b=0; EE_READ(EE_SPAN,&b,1); b=(u8)((b&~0xE0)|(row<<5));   /* clears bit 7 too: Ghost (3) is told from blank 0xFF by bit 7 */
@@ -1237,7 +1240,7 @@ __attribute__((minsize)) static void bs_list_cb(wmmsg_t *m){
   GUI_SetFont(FONT10); GUI_SetTextMode(2);
   for (int i=top;i<n;i++){
     int y=(i-top)*14, cur=(i==S->pg_val);
-    if (cur) fill(S->theme==3? TRAW(0xFF10322Au) : TBG(C_BAR),0,y,139,y+13);                 /* selection bar, drawn by us (white text on top) */
+    if (cur) fill(GL? TRAW(GBAR) : TBG(C_BAR),0,y,139,y+13);                 /* selection bar, drawn by us (white text on top) */
     if (i==saved) for (int r=0;r<6;r++) for (int c=0;c<7;c++) if (TICK[r]>>c&1) fill(cur? 0xFFFFFFFFu : 0xFF009600u,3+c,y+4+r,3+c,y+4+r);
     GUI_SetColor(cur? 0xFFFFFFFFu : C_FG); text(pg_txt(i),13,y+2,136,y+12,0);
     if (!S->pg_which){ GUI_SetColor(cur? 0xFFFFFFFFu : C_DIM); text(BS_STEP[i],13,y+2,136,y+12,1); }

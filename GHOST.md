@@ -15,7 +15,10 @@ A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Sett
 | Background | `#05100C` (black) |
 | Waterfall | dark teal up through the palette to `#D5FF77` |
 
-There is no red: transmit is the lime (the brightest colour on screen). Stock, Dark and Tactical are unchanged.
+There is no red: transmit is the lime (the brightest colour on screen). Stock and Dark are unchanged.
+
+## Crimson (replaces Tactical)
+A red/black sibling of Ghost in theme slot 2 (the EEPROM theme field only has four values, so it takes Tactical's place). It uses the same rules as Ghost (bright RX / TX panels with black text, strength ramp, recoloured icons, no fill on the Menu / Exit bar). Text `#F05046`, selected VFO and highlights `#FFBE82`, background `#120404`, header / selection bar / empty meter `#420E0E`, receiving panel `#F05046`, transmitting panel `#FFBE82`, S-meter ramp `#B0302C` / `#F05046` / `#FF8054` / `#FFC88C`, waterfall dark red up to amber.
 
 ## What changed
 Only `tools/vfo3/scope/scope.c` in `ha1g/src` and `ha1uv/src`:
