@@ -35,7 +35,7 @@ cd ha1uv/src && ./build_dev.sh /path/to/HA1UV_V1.01.14.002_20260422.bin out --te
 On macOS (Apple clang, no `ld.lld`/`llvm-objcopy`/`llvm-nm`) it was built with Zig's `ld.lld` and `objcopy` plus `ghost/tools/nm.py` standing in for `llvm-nm`, and Keystone running as x86_64 under Rosetta. That build is **not byte-identical** to the release (different compiler), but the unmodified source built the same way passes all the emulator tests, as do both Ghost builds.
 
 ## S-meter and soft-key bar
-The S-meter fill is a ramp that gets brighter with strength: S1-S3 #64D6A4, S3-S6 text green #75F271, S6-S9 #94FD7C, above S9 lime #D5FF77. The Menu / Exit bar at the bottom has no fill (screen background); menu title bars keep theirs.
+The S-meter fill is a ramp that gets brighter with strength: S1-S3 #64D6A4, S3-S6 text green #75F271, S6-S9 #94FD7C, above S9 lime #D5FF77. The empty part of the meter is the dark #10322A and there is a 1 px gap at S3, S6 and S9. The Menu / Exit bar at the bottom has no fill (screen background); menu title bars keep theirs.
 
 ## Icons
 The 30 true-colour menu and status icons (antenna, signal bars, speaker, lock, headphones, arrows, weather and so on) are drawn for a white screen and bypass the colour API, so Ghost recolours them in the pixel converter: white becomes the background, blue and black glyphs become the text green, red and yellow details become lime. Other themes draw them as stock.

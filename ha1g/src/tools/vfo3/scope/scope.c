@@ -702,13 +702,13 @@ __attribute__((minsize)) static void draw_meter(int w){
     return;
   }
   if (S->layout>=1) fill(TBG(C_BG),0,0,w-1,15);   /* D047: plain strip in the single-VFO view too */
-  fill(th_mix(bg,fg),bx,by0,bx+bw-1,by1);
+  fill(S->theme==3? TRAW(0xFF10322Au) : th_mix(bg,fg),bx,by0,bx+bw-1,by1);   /* Ghost: dark trough so the strength ramp stands out */
   if (x>0){
     if (S->theme==3){                /* Ghost: ramp, brighter with strength: S1-3 teal-green, S3-6 text green, S6-9 light green, S9+ lime */
       static const s8 zd[4]={-141,-129,-111,-93};
       static const u32 zc[4]={0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u};
       for (int k=0;k<4;k++){ int a=dbm_x(zd[k],bw), b=k<3? dbm_x(zd[k+1],bw) : x;
-        if (b>x) b=x;
+        if (b>x) b=x; else if (k<3) b--;                 /* 1 px gap at S3 / S6 / S9 when the fill goes past it */
         if (b>a) fill(TRAW(zc[k]),bx+a,by0,bx+b-1,by1); }
     } else {
       fill(C_SM,bx,by0,bx+(x<x9?x:x9)-1,by1);
