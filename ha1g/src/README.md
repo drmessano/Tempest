@@ -41,7 +41,7 @@ with the radio in update mode (hold PTT + SK1 at power on).
 | 2 | `tools/vfo3/scope/scope.c`, `glue.S`, `link.ld`, `make_cave_clang.sh` | The add-on: S-meter, band scope, waterfall, 3-VFO screens, tone tag, Side Key PTT, PTT Delay, Band Scope, Theme and Soft Key Bar pages, themes, screen layout. Compiled for address 0x73350, after the end of the stock image |
 | 3 | `tools/vfo3/scope/build_scope.py` | Appends the compiled add-on and points the stock code at it (radio tick, key handling, main screen, menus) |
 | 4 | `tools/vfo3/build_vfo3.py` | Turns on the stock but disabled third VFO (Band C), 4-decimal frequencies, version text `Tempest v1.1.0` (FW Ver line), Tempest release date (Date line) |
-| 5 | `tools/vfo3/logo/build_logo.py`, `logo.c` | Draws the Tempest boot logo in place of the boot picture and blocks CPS boot-picture uploads into that area. The logo shapes come from `tools/vfo3/mock_bootlogo.py` |
+| 5 | `tools/vfo3/logo/build_logo.py`, `logo.c` | Draws the Tempest Yinxing boot logo in place of the boot picture and blocks CPS boot-picture uploads into that area. The Tempest Yinxing logo (flying wing, TEMPEST on a horizon line, mirrored YINXING) comes from `tools/vfo3/mock_yinxing.py` |
 | | `tools/ha1g_patch.py` | Makes the patch file the web flasher uses (only the bytes Tempest changes or adds), and applies one |
 
 Each patch script lists its patch sites and explains the stock behaviour it changes in its header.

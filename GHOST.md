@@ -1,4 +1,6 @@
-# Ghost theme (fork)
+# Ghost theme and Tempest Yinxing (fork)
+
+This fork's firmware is the **Tempest Yinxing** edition: the boot splash is a dark red flying wing over the TEMPEST wordmark on a green horizon line with a mirrored, fading YINXING (`tools/vfo3/mock_yinxing.py`), and the flasher is titled to match. The theme list has Stock, Dark, Infrared and Ghost.
 
 A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Setting → **16 Theme** → **Ghost**.
 
@@ -17,7 +19,7 @@ A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Sett
 
 There is no red: transmit is the lime (the brightest colour on screen). Stock and Dark are unchanged.
 
-## Crimson (replaces Tactical)
+## Infrared (replaces Tactical)
 Black and shades of red, no other hue. It sits in theme slot 2 (the EEPROM theme field only has four values, so it takes Tactical's place). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with bright red text, and the transmitting panel is the bright one.
 
 | Role | Colour |

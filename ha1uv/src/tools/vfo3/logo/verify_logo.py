@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Tempitor. Part of Tempest, see LICENSE and NOTICE at the repository root.
 """Check a logo build: patch sites, CPS picture-upload block, and an emulated render of logo_draw
-(Unicorn, stock GUI calls hooked) compared pixel by pixel with the mockup (mock_bootlogo_e.e_final).
+(Unicorn, stock GUI calls hooked) compared pixel by pixel with the mockup (mock_yinxing.yx_final).
 usage: verify_logo.py BASE.bin LOGO.bin [render.png]"""
 import sys, os, struct
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
@@ -10,6 +10,7 @@ from unicorn import *
 from unicorn.arm_const import *
 import capstone
 from PIL import Image, ImageDraw
+import mock_yinxing as YM
 base = open(sys.argv[1], 'rb').read(); img = open(sys.argv[2], 'rb').read()
 B = 0x4000; ok = True
 def check(n, c):
@@ -50,9 +51,9 @@ mu.emu_start(ORG | 1, 0x7fff0, count=2_000_000)
 check('returns, only calls the stock GUI/flush functions', mu.reg_read(UC_ARM_REG_PC) == 0x7fff0 and pc_ok[0])
 check('no RAM written outside its own stack', not wr)
 names = [c[0] for c in calls]
-check('ends: font 8 px, text mode 2, grey text centred at (80,118), modes restored, flush',
+check('ends: font 8 px, text mode 2, version text centred at (80,VER_Y), modes restored, flush',
       names[-7:] == ['font', 'tmode', 'color', 'text', 'tmode', 'font', 'flush'] and calls[-7][1][0] == 0x68928 and calls[-6][1][0] == 2
-      and calls[-4][1][1:3] == [80, 118] and calls[-3][1][0] == 1 and calls[-2][1][0] == 0x1234)
+      and calls[-4][1][1:3] == [80, YM.VER_Y] and calls[-3][1][0] == 1 and calls[-2][1][0] == 0x1234)
 txt = bytes(mu.mem_read(calls[-4][1][0], 32)).split(b'\0')[0].decode(); print('   text:', txt)
 nf = names.count('fill'); print(f'   {nf} FillRect calls')
 im = Image.new('RGB', (160, 128), (255, 0, 255)); dr = ImageDraw.Draw(im); col = (0, 0, 0)
@@ -62,10 +63,9 @@ def s16(x): return struct.unpack('<i', struct.pack('<I', x))[0]
 for n, a in calls:
     if n == 'color': col = ((a[0] >> 16) & 255, (a[0] >> 8) & 255, a[0] & 255); assert a[0] >> 24 == 0xff
     elif n == 'fill': dr.rectangle(tuple(map(s16, a)), fill=col)
-    elif n == 'text': text(im, 0x68928, 80 - width(0x68928, txt) // 2, 118, txt, col)
-from mock_bootlogo_e import e_final
+    elif n == 'text': text(im, 0x68928, 80 - width(0x68928, txt) // 2, YM.VER_Y, txt, col)
 from mock_bootlogo import q565
-ref = e_final()
+ref = YM.yx_final(txt)
 q = lambda m: [q565(p) for p in m.getdata()]
 a, b = q(im), q(ref)
 bad = [k for k in range(len(a)) if a[k] != b[k]]

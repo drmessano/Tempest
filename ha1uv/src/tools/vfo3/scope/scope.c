@@ -1185,7 +1185,7 @@ static u8 bs_current(void){
   return 2;
 }
 static const char *const PP_TXT[2]={"Off","On"};
-static const char *const TH_TXT[4]={"Stock","Dark","Crimson","Ghost"};   /* D020 */
+static const char *const TH_TXT[4]={"Stock","Dark","Infrared","Ghost"};   /* D020 */
 static const char *const SK_TXT[2]={"Show","Hide"};   /* D044 */
 static const char *const PD_TXT[8]={"Off","100 ms","150 ms","200 ms","250 ms","300 ms","400 ms","500 ms"};   /* D024 */
 static const u16 PD_MS[8]={0,100,150,200,250,300,400,500};
