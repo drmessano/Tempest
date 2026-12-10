@@ -18,19 +18,19 @@ A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Sett
 There is no red: transmit is the lime (the brightest colour on screen). Stock and Dark are unchanged.
 
 ## Crimson (replaces Tactical)
-A red/black sibling of Ghost in theme slot 2 (the EEPROM theme field only has four values, so it takes Tactical's place). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with red text, and the transmitting panel is the bright one.
+Black and shades of red, no other hue. It sits in theme slot 2 (the EEPROM theme field only has four values, so it takes Tactical's place). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with bright red text, and the transmitting panel is the bright one.
 
 | Role | Colour |
 |---|---|
-| Text | `#FF3030` |
-| Selected VFO / highlights | `#FF6028` |
+| Text | `#D61818` |
+| Selected VFO / highlights | `#FF3030` |
 | Background | `#080000` |
 | Header, selection bar, empty meter | `#340606` |
 | Receiving VFO | `#5C0A0A` panel, `#FF3030` text |
-| Transmitting VFO | `#FF6028` panel, black text |
-| Warning tag (tone / bandwidth mismatch) | `#FF8A1E`, black text |
-| S-meter ramp | `#781010`, `#BE1818`, `#FF3030`, `#FF6E28` (above S9) |
-| Waterfall | dark red up to orange |
+| Transmitting VFO | `#FF2828` panel, black text |
+| Warning tag (tone / bandwidth mismatch) | `#FF2828`, black text |
+| S-meter ramp | `#6E0E0E`, `#AA1414`, `#E61C1C`, `#FF4646` (above S9) |
+| Waterfall | dark red up to bright red |
 
 ## What changed
 Only `tools/vfo3/scope/scope.c` in `ha1g/src` and `ha1uv/src`:

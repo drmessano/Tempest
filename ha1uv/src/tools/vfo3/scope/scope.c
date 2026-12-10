@@ -527,9 +527,9 @@ static const theme_t THEMES[3]={
   { {14,16,20},{215,220,228},{235,240,250},                                   /* Dark */
     {{28,48,92},{30,36,48},{0,84,36},{118,0,0},{100,90,0}},
     {{100,140,225},{0,130,170},{0,150,55},{200,40,40},{190,170,0}} },
-  { {8,0,0},{255,48,48},{255,96,40},                                          /* Crimson: black, red and orange; selected VFO orange text, others red; receiving panel = dark maroon with red text; TX panel = orange with black text; warning tag orange */
-    {{8,0,0},{52,6,6},{92,10,10},{255,96,40},{255,138,30}},
-    {{255,48,48},{255,110,40},{255,110,40},{255,96,40},{255,96,40}} },
+  { {8,0,0},{214,24,24},{255,48,48},                                          /* Crimson: black and shades of red; selected VFO bright red text, others red; receiving panel = dark maroon with bright red text; TX panel and warning tag = bright red with black text */
+    {{8,0,0},{52,6,6},{92,10,10},{255,40,40},{255,40,40}},
+    {{214,24,24},{255,48,48},{255,48,48},{255,48,48},{255,48,48}} },
   { {5,16,12},{117,242,113},{213,255,119},                                    /* Ghost: idle panels black; selected VFO lime text, others green text; receiving panel = #75F271 with black text; TX panel = lime with black text */
     {{5,16,12},{16,50,42},{117,242,113},{213,255,119},{86,100,30}},
     {{117,242,113},{100,214,164},{148,253,124},{213,255,119},{213,255,119}} },
@@ -558,7 +558,7 @@ __attribute__((noinline)) u32 th_map(u32 c,int bgp){
     else if (g==mx) k = r*8>g*5? 4 : 2;         /* yellow / green */
     else k = g*8>r*5? 4 : 3;                    /* yellow / red */
     u32 sc=(mx+255)/2;
-    if (bgp && S->theme>=2){ S->bkbright=(k==2||k==3); if (S->theme==2 && k==2) S->bkbright=2; if (k==2||k==3) sc=255;
+    if (bgp && S->theme>=2){ S->bkbright=(k==2||k==3); if (S->theme==2 && k==2) S->bkbright=0; if (k==2||k==3) sc=255;
       if (k==1){                                /* Ghost: the Menu / Exit soft-key bar (cyan header, clip top y>=90) has no fill; title bars keep theirs */
         const s16 *cr=*(const s16*const volatile*)0x1fffabccu;
         if (((u32)cr>>24)==0x1f||((u32)cr>>24)==0x20){ if (cr[5]>=90) return (th_rgb(t->bg,255)&~TH_SIGM)|TH_SIG; } } }   /* Ghost: green (RX) and red (TX) backgrounds are bright (green / lime), full strength */
@@ -711,7 +711,7 @@ __attribute__((minsize)) static void draw_meter(int w){
   if (x>0){
     if (GL){                         /* Ghost / Crimson: ramp, brighter with strength: S1-3 teal-green, S3-6 text green, S6-9 light green, S9+ lime */
       static const s16 zd[4]={-141,-129,-111,-93};
-      static const u32 zc[2][4]={{0xFF781010u,0xFFBE1818u,0xFFFF3030u,0xFFFF6E28u},{0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};
+      static const u32 zc[2][4]={{0xFF6E0E0Eu,0xFFAA1414u,0xFFE61C1Cu,0xFFFF4646u},{0xFF64D6A4u,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};
       for (int k=0;k<4;k++){ int a=dbm_x(zd[k],bw), b=k<3? dbm_x(zd[k+1],bw) : x;
         if (b>x) b=x; else if (k<3) b--;                 /* 1 px gap at S3 / S6 / S9 when the fill goes past it */
         if (b>a) fill(TRAW(zc[S->theme==3][k]),bx+a,by0,bx+b-1,by1); }
@@ -770,7 +770,7 @@ __attribute__((minsize)) static void draw_scope(int y0,int y1,int ly){
    (newest on top), span labels.  Equal neighbouring cells are drawn as one rectangle. */
 static const u32 WF_PAL[4][8]={{0xFF000028u,0xFF001E8Cu,0xFF005ADCu,0xFF00BEE6u,0xFF78E678u,0xFFFAE600u,0xFFFF8C00u,0xFFFF1E00u},
   {0xFF000000u,0xFF000E3Cu,0xFF00286Eu,0xFF005F78u,0xFF37783Cu,0xFF8C7D00u,0xFF965000u,0xFF961400u},   /* D020 Dark */
-  {0xFF080000u,0xFF340606u,0xFF640A0Au,0xFF961212u,0xFFD81E1Eu,0xFFFF3C28u,0xFFFF6028u,0xFFFF9628u},   /* Crimson: dark red up to orange */
+  {0xFF080000u,0xFF340606u,0xFF640A0Au,0xFF961010u,0xFFC81616u,0xFFF01E1Eu,0xFFFF3C3Cu,0xFFFF6464u},   /* Crimson: dark red up to bright red */
   {0xFF05100Cu,0xFF10322Au,0xFF1C5440u,0xFF4EB086u,0xFF5AC76Cu,0xFF75F271u,0xFF94FD7Cu,0xFFD5FF77u}};  /* Ghost: dark teal up through the palette to lime */
 /* D034: "146.52000" (5 decimals, as the waterfall has shown since D009) */
 __attribute__((minsize,noinline)) static void fmt_f(u32 f,char *b){
