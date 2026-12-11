@@ -47,9 +47,9 @@ Only `tools/vfo3/scope/scope.c` in `ha1g/src` and `ha1uv/src`:
 cd ha1uv/src && ./build_dev.sh /path/to/HA1UV_V1.01.14.002_20260422.bin out --test
 ```
 
-`ghost/tools/verify_ghost.py IMG.bin scope_cave.sym` runs the firmware's own `th_map` in Unicorn for Dark, Ghost and Stock and compares it with a model of the mapper.
+`yinxing/tools/verify_themes.py IMG.bin scope_cave.sym` runs the firmware's own `th_map` in Unicorn for Dark, Ghost and Stock and compares it with a model of the mapper.
 
-On macOS (Apple clang, no `ld.lld`/`llvm-objcopy`/`llvm-nm`) it was built with Zig's `ld.lld` and `objcopy` plus `ghost/tools/nm.py` standing in for `llvm-nm`, and Keystone running as x86_64 under Rosetta. That build is **not byte-identical** to the release (different compiler), but the unmodified source built the same way passes all the emulator tests, as do both Ghost builds.
+On macOS (Apple clang, no `ld.lld`/`llvm-objcopy`/`llvm-nm`) it was built with Zig's `ld.lld` and `objcopy` plus `yinxing/tools/nm.py` standing in for `llvm-nm`, and Keystone running as x86_64 under Rosetta. That build is **not byte-identical** to the release (different compiler), but the unmodified source built the same way passes all the emulator tests, as do both Ghost builds.
 
 ## S-meter and soft-key bar
 The S-meter fill is a ramp that gets brighter with strength: S1-S3 #64D6A4, S3-S6 text green #75F271, S6-S9 #94FD7C, above S9 lime #D5FF77. The empty part of the meter is the dark #10322A and there is a 1 px gap at S3, S6 and S9. The Menu / Exit bar at the bottom has no fill (screen background); menu title bars keep theirs.
@@ -58,6 +58,6 @@ The S-meter fill is a ramp that gets brighter with strength: S1-S3 #64D6A4, S3-S
 The 30 true-colour menu and status icons (antenna, signal bars, speaker, lock, headphones, arrows, weather and so on) are drawn for a white screen and bypass the colour API, so Ghost recolours them in the pixel converter: white becomes the background, blue and black glyphs become the text green, red and yellow details become lime. Other themes draw them as stock.
 
 ## Flashing
-`ghost/flasher.html` is the stock flasher page with both Ghost patches (`P003-Ghost`, `P003U-Ghost`) embedded; `ghost/*.json` are the same patches on their own. Open the page in Chrome or Edge and pick your own stock V1.01.14.002 file. The patches contain no Retevis code; built `.bin` files do, so they are not in this repository.
+`yinxing/flasher.html` is the stock flasher page with both patches (`P003-Yinxing`, `P003U-Yinxing`) embedded; `yinxing/*.json` are the same patches on their own. Open the page in Chrome or Edge and pick your own stock V1.01.14.002 file. The patches contain no Retevis code; built `.bin` files do, so they are not in this repository.
 
 **Not tested on a radio.**

@@ -1,4 +1,4 @@
-"""Python model of th_map (scope.c) and the Dark/Ghost colour tables, used by verify_ghost.py."""
+"""Python model of th_map (scope.c) and the Dark/Ghost colour tables, used by verify_themes.py."""
 def th_rgb(c,k): return tuple(x*k//255 for x in c)
 def lerp(a,b,t): return tuple((a[i]*(255-t)+b[i]*t)//255 for i in range(3))
 BK={'blue':0}   # Ghost: last background mapped was the blue class (firmware S->bkblue)

@@ -1,5 +1,5 @@
 """Ghost theme check in the Unicorn emulator: run the firmware's own th_map for theme 3 (Ghost) and 1 (Dark)
-and compare with the Python model used for the preview. usage: verify_ghost.py IMG.bin scope_cave.sym"""
+and compare with the Python model used for the preview. usage: verify_themes.py IMG.bin scope_cave.sym"""
 import sys
 from unicorn import *
 from unicorn.arm_const import *
