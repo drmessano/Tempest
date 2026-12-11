@@ -1,6 +1,6 @@
-# Ghost theme and Tempest Yinxing (fork)
+# Tempest: Yinxing Edition (Ghost and Infrared themes)
 
-This fork's firmware is the **Tempest Yinxing** edition: the boot splash is a dark red flying wing over the TEMPEST wordmark on a green horizon line with a mirrored, fading YINXING (`tools/vfo3/mock_yinxing.py`), and the flasher is titled to match. The theme list has Stock, Dark, Infrared and Ghost.
+This fork's firmware is **Tempest: Yinxing Edition**: the boot splash is a dark red flying wing over the TEMPEST wordmark on a green horizon line with a mirrored, fading YINXING (`tools/vfo3/mock_yinxing.py`), and the flasher is titled to match. The theme list has Stock, Dark, Infrared and Ghost.
 
 A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Setting → **16 Theme** → **Ghost**.
 

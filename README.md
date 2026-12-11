@@ -1,13 +1,18 @@
 <p align="center">
-  <img src="docs/img/tempest_logo.png" alt="Tempest boot logo: spectrum bars over the word TEMPEST" width="400">
+  <img src="docs/img/tempest_yinxing_logo.png" alt="Tempest: Yinxing Edition boot splash: a dark red flying wing over the word TEMPEST with a mirrored YINXING" width="400">
 </p>
 
-<h1 align="center">Tempest</h1>
+<h1 align="center">Tempest: Yinxing Edition</h1>
 
-<p align="center"><b>Firmware modifications for popular handheld radios.</b><br>
+<p align="center"><b>A stealthy fork of Tempest, firmware modifications for popular handheld radios.</b><br>
 S-meter / S-Bar, band scope, waterfall, a third VFO, themes and more, flashed straight from your browser.</p>
 
-<p align="center"><a href="https://tempitor.github.io/Tempest/flasher/"><b>Open the flasher</b></a> · <a href="https://github.com/Tempitor/Tempest/blob/main/MANUAL.md">Manual (HA1G and HA1UV)</a></p>
+<p align="center"><a href="https://drmessano.github.io/Tempest/flasher/"><b>Open the Yinxing flasher</b></a> · <a href="GHOST.md">What the Yinxing Edition adds</a> · <a href="https://github.com/Tempitor/Tempest/blob/main/MANUAL.md">Manual (HA1G and HA1UV)</a></p>
+
+**Yinxing Edition** (隐形, "stealth") is a fork of [Tempest](https://github.com/Tempitor/Tempest) by Tempitor,
+released under the same GPL-3.0 license. It adds the **Infrared** (black and red) and **Ghost** (black and green)
+themes, a theme-aware S-meter and icons, and a new boot splash. The rest of this page is the upstream project's
+description; the table below links to the upstream releases and flasher.
 
 Each mod is applied in your browser to the radio's **stock firmware file, which you download
 from the manufacturer**. This repository contains no manufacturer firmware.
