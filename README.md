@@ -7,7 +7,7 @@
 <p align="center"><b>A stealthy fork of Tempest, firmware modifications for popular handheld radios.</b><br>
 S-meter / S-Bar, band scope, waterfall, a third VFO, themes and more, flashed straight from your browser.</p>
 
-<p align="center"><a href="https://drmessano.github.io/Tempest/flasher/"><b>Open the Yinxing flasher</b></a> · <a href="GHOST.md">What the Yinxing Edition adds</a> · <a href="https://github.com/Tempitor/Tempest/blob/main/MANUAL.md">Manual (HA1G and HA1UV)</a></p>
+<p align="center"><a href="https://drmessano.github.io/Tempest/flasher/"><b>Open the Yinxing flasher</b></a> · <a href="YINXING.md">What the Yinxing Edition adds</a> · <a href="https://github.com/Tempitor/Tempest/blob/main/MANUAL.md">Manual (HA1G and HA1UV)</a></p>
 
 **Yinxing Edition** (隐形, "stealth") is a fork of [Tempest](https://github.com/Tempitor/Tempest) by Tempitor,
 released under the same GPL-3.0 license. It adds the **Infrared** (black and red) and **Ghost** (black and green)
