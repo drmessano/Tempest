@@ -1,12 +1,55 @@
-# Tempest: Yinxing Edition (Ghost and Infrared themes)
+# Tempest: Yinxing Edition
 
-This fork's firmware is **Tempest: Yinxing Edition**: the boot splash is a dark red flying wing over the TEMPEST wordmark on a green horizon line with a mirrored, fading YINXING (`tools/vfo3/mock_yinxing.py`), and the flasher is titled to match. The theme list has Stock, Dark, Infrared and Ghost.
+<table>
+<tr>
+<td width="40%" valign="top"><img src="docs/img/tempest_yinxing_logo.png" alt="Yinxing Edition boot splash" width="100%"></td>
+<td valign="top">This fork's firmware is <b>Tempest: Yinxing Edition</b>: the boot splash is a dark red flying wing over the TEMPEST wordmark on a green horizon line with a mirrored, fading YINXING (<code>tools/vfo3/mock_yinxing.py</code>), and the flasher is titled to match. The theme list has Stock, Dark, Infrared and Ghost.<br><br>Two themes are new: <b>Infrared</b> (black and red) and <b>Ghost</b> (black and green). Pick them in Menu → Radio Setting → <b>16 Theme</b>. They are for the HA1G (P003) and HA1UV (P003U) builds.</td>
+</tr>
+</table>
 
-A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Setting → **16 Theme** → **Ghost**.
+<sub>The Infrared and Ghost pictures on this page are renders made by recolouring the stock screenshots with the firmware's own colour rules, not photos of a radio. The small RXB / TXC badges and the tiny text on the transmit card are rougher here than on the real screen.</sub>
 
-![Infrared (top) and Ghost (bottom): receiving, transmitting and waterfall](docs/img/yinxing_screens.png)
+## Infrared
 
-*Infrared (top row) and Ghost (bottom row). These are renders made by recolouring the stock screenshots with the firmware's own colour rules, not photos of a radio, so the small RXB/TXC badges and the tiny text on the transmit panel are rougher than on the real screen.*
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared, receiving" width="100%"><br><b>Receiving.</b></td>
+<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_tx.png" alt="Infrared, transmitting" width="100%"><br><b>Transmitting.</b></td>
+<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_waterfall.png" alt="Infrared, waterfall" width="100%"><br><b>Waterfall.</b></td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/yinxing_menu_infrared.png" alt="Infrared, theme menu" width="100%"><br><b>Theme menu.</b></td>
+<td colspan="2" valign="top">
+
+Black and shades of red, no other hue. It replaces Tactical in theme slot 2 (the EEPROM theme field only has four values). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with bright red text, and the transmitting panel is the bright one.
+
+| Role | Colour |
+|---|---|
+| Text | `#D61818` |
+| Selected VFO / highlights | `#FF3030` |
+| Background | `#080000` |
+| Header, selection bar, empty meter | `#340606` |
+| Receiving VFO | `#5C0A0A` panel, `#FF3030` text |
+| Transmitting VFO | `#FF2828` panel, black text |
+| Warning tag (tone / bandwidth mismatch) | `#FF2828`, black text |
+| S-meter ramp | `#6E0E0E`, `#AA1414`, `#E61C1C`, `#FF4646` (above S9) |
+| Waterfall | dark red up to bright red |
+
+</td>
+</tr>
+</table>
+
+## Ghost
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost, receiving" width="100%"><br><b>Receiving.</b></td>
+<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_tx.png" alt="Ghost, transmitting" width="100%"><br><b>Transmitting.</b></td>
+<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_waterfall.png" alt="Ghost, waterfall" width="100%"><br><b>Waterfall.</b></td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/yinxing_menu_ghost.png" alt="Ghost, theme menu" width="100%"><br><b>Theme menu.</b></td>
+<td colspan="2" valign="top">
 
 | Role | Colour |
 |---|---|
@@ -21,20 +64,9 @@ A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Sett
 
 There is no red: transmit is the lime (the brightest colour on screen). Stock and Dark are unchanged.
 
-## Infrared (replaces Tactical)
-Black and shades of red, no other hue. It sits in theme slot 2 (the EEPROM theme field only has four values, so it takes Tactical's place). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with bright red text, and the transmitting panel is the bright one.
-
-| Role | Colour |
-|---|---|
-| Text | `#D61818` |
-| Selected VFO / highlights | `#FF3030` |
-| Background | `#080000` |
-| Header, selection bar, empty meter | `#340606` |
-| Receiving VFO | `#5C0A0A` panel, `#FF3030` text |
-| Transmitting VFO | `#FF2828` panel, black text |
-| Warning tag (tone / bandwidth mismatch) | `#FF2828`, black text |
-| S-meter ramp | `#6E0E0E`, `#AA1414`, `#E61C1C`, `#FF4646` (above S9) |
-| Waterfall | dark red up to bright red |
+</td>
+</tr>
+</table>
 
 ## What changed
 Only `tools/vfo3/scope/scope.c` in `ha1g/src` and `ha1uv/src`:

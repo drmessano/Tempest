@@ -30,6 +30,23 @@ changes with a new stock base firmware or a breaking change, the minor number wi
 and the patch number with fixes only. The radio's Radio Information screen shows the build
 number (for example `P001`), and each release says which build it contains.
 
+## Themes
+
+Menu → Radio Setting → **16 Theme** picks the look of the whole screen, stock menus included. The choice is saved across power-off.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/ha1g_dual_rx.png" alt="Stock theme" width="100%"><br><b>Stock.</b> The radio's own blue, white and green.</td>
+<td width="50%" valign="top"><img src="docs/img/yinxing_dark_rx.png" alt="Dark theme" width="100%"><br><b>Dark.</b> The same layout on a dark background.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared theme" width="100%"><br><b>Infrared.</b> Black and red, easy on dark-adapted eyes. Receiving is a dark maroon card, transmitting a solid red one.</td>
+<td valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost theme" width="100%"><br><b>Ghost.</b> Black and green, with lime for the selected VFO and for transmit.</td>
+</tr>
+</table>
+
+<sub>Infrared and Ghost pictures are renders made by recolouring the stock screenshots with the firmware's own colour rules. Colours, transmit and waterfall screens and the build notes are in [YINXING.md](YINXING.md).</sub>
+
 ## Features (HA1G and HA1UV)
 
 <table>
@@ -60,15 +77,10 @@ number (for example `P001`), and each release says which build it contains.
 <tr>
 <td valign="top"><img src="docs/img/ha1g_band_scope_page.png" alt="Band Scope settings page" width="100%"><br>
 <b>Scope width.</b> Choose ±90 to ±450 kHz in Radio Setting → Band Scope. The page shows the step between bars, and your choice is remembered.</td>
-<td valign="top"><img src="docs/img/ha1g_theme_page.png" alt="Theme page in the Dark theme" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_theme_page.png" alt="Theme page in the Dark theme, listing Stock, Dark, Infrared and Ghost" width="100%"><br>
 <b>Themes.</b> Radio Setting → Theme picks Stock, Dark, Infrared or Ghost. Your choice is saved across power-off. The radio also boots with the Tempest logo shown at the top of this page.</td>
 </tr>
 </table>
-
-<p><img src="docs/img/yinxing_themes.png" alt="The same dual VFO screen in the Stock, Dark, Infrared and Ghost themes" width="70%"></p>
-
-**Themes.** Stock and Dark (top row), Infrared and Ghost (bottom row). The Infrared and Ghost pictures are renders made by recolouring the stock screenshots with the firmware's own colour rules. The whole screen follows the theme,
-including the stock menus. Choose it in Radio Setting → Theme.
 
 **Fixes.** Monitor opens the squelch on every channel, and Talk Around / Freq Reversal now show
 the right frequency. Your channels and settings are kept, and CHIRP and the Retevis CPS still
