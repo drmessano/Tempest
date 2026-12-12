@@ -4,7 +4,9 @@ This fork's firmware is **Tempest: Yinxing Edition**: the boot splash is a dark 
 
 A fourth theme for the HA1G (P003) and HA1UV (P003U) builds: Menu → Radio Setting → **16 Theme** → **Ghost**.
 
-![Ghost theme](docs/img/ghost_theme.png)
+![Infrared (top) and Ghost (bottom): receiving, transmitting and waterfall](docs/img/yinxing_screens.png)
+
+*Infrared (top row) and Ghost (bottom row). These are renders made by recolouring the stock screenshots with the firmware's own colour rules, not photos of a radio, so the small RXB/TXC badges and the tiny text on the transmit panel are rougher than on the real screen.*
 
 | Role | Colour |
 |---|---|

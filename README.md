@@ -61,13 +61,13 @@ number (for example `P001`), and each release says which build it contains.
 <td valign="top"><img src="docs/img/ha1g_band_scope_page.png" alt="Band Scope settings page" width="100%"><br>
 <b>Scope width.</b> Choose ±90 to ±450 kHz in Radio Setting → Band Scope. The page shows the step between bars, and your choice is remembered.</td>
 <td valign="top"><img src="docs/img/ha1g_theme_page.png" alt="Theme page in the Dark theme" width="100%"><br>
-<b>Themes.</b> Radio Setting → Theme picks Stock, Dark or Tactical. Your choice is saved across power-off. The radio also boots with the Tempest logo shown at the top of this page.</td>
+<b>Themes.</b> Radio Setting → Theme picks Stock, Dark, Infrared or Ghost. Your choice is saved across power-off. The radio also boots with the Tempest logo shown at the top of this page.</td>
 </tr>
 </table>
 
-<p><img src="docs/img/ha1g_themes.png" alt="The same dual VFO screen in Stock, Dark and Tactical themes" width="100%"></p>
+<p><img src="docs/img/yinxing_themes.png" alt="The same dual VFO screen in the Stock, Dark, Infrared and Ghost themes" width="70%"></p>
 
-**Themes.** Stock, Dark and Tactical (shown left to right). The whole screen follows the theme,
+**Themes.** Stock and Dark (top row), Infrared and Ghost (bottom row). The Infrared and Ghost pictures are renders made by recolouring the stock screenshots with the firmware's own colour rules. The whole screen follows the theme,
 including the stock menus. Choose it in Radio Setting → Theme.
 
 **Fixes.** Monitor opens the squelch on every channel, and Talk Around / Freq Reversal now show
