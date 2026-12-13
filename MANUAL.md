@@ -77,6 +77,12 @@ the battery voltage and a red **TX** badge.
 - It is off after a fresh install. Your on/off choice and width are remembered.
 - It only sweeps while your channel is quiet. It pauses while you receive, transmit, scan, use Monitor or listen to FM radio.
 
+**Flashlight** (Yinxing Edition). On the standby screen, a long press on `1`, `2` or `3` fills the whole screen with **red**, **white** or **green** at full backlight, so the radio works as a small light. Red keeps your night vision.
+- A long press on another of the three keys switches colour.
+- A short press on `1`, `2` or `3`, or any other key, turns it off (that key does nothing else). The **PTT** key turns it off and transmits as usual.
+- The backlight goes back to your setting. The band scope stands still while the flashlight is on.
+- It works on the standby screen only, not in menus or while you type a frequency.
+
 **Waterfall.** A full-screen spectrum history of the band scope, with the newest sweep on top.
 - It is shown in the single-VFO view only.
 - A red marker follows the strongest signal. It holds for about 5 seconds on strong signals that stand well above the noise, and ignores momentary spikes.
@@ -128,6 +134,7 @@ main PTT and to side keys used as PTT.
 | Key | Function |
 |---|---|
 | Long press `0` | Band scope: Bars → Waterfall → Off |
+| Long press `1` / `2` / `3` | Flashlight: red / white / green (Yinxing Edition) |
 | Key set to Scope/Waterfall | Band scope: Bars → Waterfall → Off |
 | Top knob (waterfall, frequency mode) | Move the marker; **Menu** tunes to it |
 | `*` | Next VFO (A → B → C) |

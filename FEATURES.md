@@ -41,6 +41,7 @@ The maintainer of each radio updates that radio's column when they ship a releas
 | Scope/Waterfall key function | v1.0.0 | v1.1.0 | planned |
 | PTT Delay (a brushed PTT does not transmit) | v1.1.0 | v1.1.0 | planned |
 | VFO-A/B/C rows in the channel list | v1.1.0 | v1.1.0 | planned |
+| Flashlight: long press `1` / `2` / `3` fills the screen red / white / green at full backlight (Yinxing Edition) | this fork | this fork | planned |
 
 ## Fixes to stock behaviour
 

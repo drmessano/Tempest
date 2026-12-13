@@ -68,6 +68,9 @@ There is no red: transmit is the lime (the brightest colour on screen). Stock an
 </tr>
 </table>
 
+## Flashlight
+On the standby screen a long press on `1`, `2` or `3` fills the screen **red**, **white** or **green** at full backlight (red keeps night vision). Another long press switches colour; a short press on one of them, or any other key, turns it off, and PTT turns it off and transmits. The backlight returns to your setting. Details are in [MANUAL.md](MANUAL.md). It is in both the HA1G and HA1UV builds and has **not been tried on a radio yet**.
+
 ## What changed
 Only `tools/vfo3/scope/scope.c` in `ha1g/src` and `ha1uv/src`:
 - a third entry in `THEMES[]` and a fourth row in `WF_PAL[]`, `TH_TXT[]`, `pg_n()`;

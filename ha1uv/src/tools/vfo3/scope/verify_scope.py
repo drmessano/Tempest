@@ -856,4 +856,53 @@ _o=0x105d4-B; check('D030: 0x105d4 movs r2,#0 (record scramble bit never reaches
 check('D040: channel list has 3 VFO rows (0x16ff4 movs r0,#3), no slot-2 skip on open (0x16ffc nop) or on pick (0x17296 nop)',img[0x16ff4-B:0x16ff6-B]==bytes.fromhex('0320') and img[0x16ffc-B:0x16ffe-B]==bytes.fromhex('00bf') and img[0x17296-B:0x17298-B]==bytes.fromhex('00bf'))
 import capstone as _cv; _i=next(_cv.Cs(_cv.CS_ARCH_ARM,_cv.CS_MODE_THUMB).disasm(img[0x16e10-B:0x16e14-B],0x16e10))
 check('P003: channel list VFO row names come from vfo_name (bl at 0x16e10), not the codeplug record',_i.mnemonic=='bl' and int(_i.op_str.lstrip('#'),16)==SYM['vfo_name']&~1)
+
+print('--- D047 flashlight (long press 1 / 2 / 3: red / white / green) ---')
+FL,FLCOL,FLPASS,FLEAT,FLBK,SBD,HWFL,HDLG,HWM,THEME,DIRTY=S+496,S+497,S+498,S+499,S+500,S+501,S+504,S+148,S+12,S+219,S+139
+def flz(): mu.mem_write(S+496,bytes(16))
+def flon(): return rd(FL,1)[0]
+def kh(key,ev): call(SYM['key_hook'],key,ev)
+def paint():
+    hw=struct.unpack('<I',rd(HWFL,4))[0]; cbk=FLCB[0]
+    mu.mem_write(msg,struct.pack('<iIII',0x0f,hw,0,0)); gui.clear(); call(cbk,msg)
+    return [a[:1] if n=='color' else a for n,a in gui if n in ('color','fill')]
+FLCB=[0]
+def flk(key,ev,sb=True):
+    if ev==1 and sb: kh(key,1)
+    v=pdcall(1,key=key,ev=ev)
+    for g in gui:
+        if g[0]=='create': FLCB[0]=g[1][6]
+    return v
+mu.mem_write(HDLG,struct.pack('<I',0x55)); mu.mem_write(HWM,struct.pack('<I',0x7777)); mu.mem_write(0x1fff9855,b'\0'); mu.mem_write(THEME,b'\0')
+flz(); mu.mem_write(RADIO+8,b'\x80'); mu.mem_write(SETB+0x55,bytes([0x50])); mu.mem_write(PD_IDX,bytes([0,0])); mu.mem_write(PD_KEY,b'\0'); mu.mem_write(SETB+0x1c,b'\0'); lit.clear(); gui.clear()
+check('key 3 (code 4) down passes to stock', flk(4,1)==1 and flon()==0)
+check('long press of key 3: swallowed, full-screen opaque child (0,0,160,128, style 2) on the main dialog, backlight level 15', flk(4,2)==0 and flon()==1 and [g[1][:7] for g in gui if g[0]=='create']==[[0,0,160,128,0x55,2,[g[1][6] for g in gui if g[0]=='create'][0]]] and lit==[(RADIO,15)])
+check('  key 3 = green (colour 2)', rd(FLCOL,1)[0]==2)
+check('  green paints the whole screen 0xFF00FF00', paint()==[[0xFF00FF00],[0,0,159,127]])
+check('  its release (ev 4) goes on to stock, the light stays on', flk(4,4)==1 and flon()==1)
+check('  long press of key 1: red, swallowed', flk(2,1)==0 and flk(2,2)==0 and flk(2,4)==0 and flon()==1 and rd(FLCOL,1)[0]==0 and paint()==[[0xFFFF0000],[0,0,159,127]])
+check('  long press of key 2: white', flk(3,1)==0 and flk(3,2)==0 and flk(3,4)==0 and flon()==1 and paint()==[[0xFFFFFFFF],[0,0,159,127]])
+mu.mem_write(THEME,bytes([2]))
+check('  with a theme set the colour carries the "final colour" tag (0xFD) so the theme mapper leaves it alone', paint()[0]==[0xFDFFFFFF])
+mu.mem_write(THEME,b'\0')
+lit.clear(); gui.clear()
+check('  scope tick while on: no sweep, backlight kept on (light was switched off by the stock timer)', (mu.mem_write(RADIO+8,b'\0'), log.clear(), call(SYM['scope_tick'],RADIO))[0] is None and lit==[(RADIO,15)] and not [l for l in log if l[0] in ('r','f')])
+lit.clear(); mu.mem_write(RADIO+8,b'\x80')
+hwv=struct.unpack('<I',rd(HWFL,4))[0]; gui.clear()
+check('  any other key (5, down) ends it, is swallowed, the window is deleted, backlight back to the user level (5)', flk(6,1)==0 and flon()==0 and [a[0] for n,a in gui if n=='delete']==[hwv] and lit[-1:]==[(RADIO,5)])
+check('  that key does nothing else: its release is swallowed, the next press is normal', flk(6,3)==0 and flk(6,1)==1)
+mu.mem_write(DIRTY,b'\0'); flz()
+check('short press of key 2: first press (down) starts nothing, passes', flk(3,1)==1 and flon()==0)
+flk(3,3,False); kh(3,3)
+check('light off at the start: it goes back off at the end (level 0)', (mu.mem_write(RADIO+8,b'\0'), lit.clear(), flk(4,1), flk(4,2), flk(6,1), None)[-1] is None and lit==[(RADIO,15),(RADIO,0)] and flon()==0)
+flk(6,3); mu.mem_write(RADIO+8,b'\x80'); kh(6,3)
+check('short press of a colour key while on ends it (down swallowed, release swallowed)', (flk(3,1),flk(3,2),flk(3,4),flk(2,1))[3]==0 and flon()==1 and flk(2,3)==0 and flon()==0)
+check('PTT while on: light off, the PTT down goes to stock', (flk(4,1),flk(4,2),flk(4,4))[2]==1 and flon()==1 and flk(0x12,1)==1 and flon()==0)
+kh(0x12,3)
+check('not the standby screen (key_hook did not see the key go down): long press passes to stock', flk(4,1,False)==1 and flk(4,2)==1 and flon()==0)
+mu.mem_write(0x1fff9855,b'\1'); kh(4,1)
+check('keypad frequency entry in progress: long press passes to stock', flk(4,2)==1 and flon()==0)
+mu.mem_write(0x1fff9855,b'\0'); mu.mem_write(HWM,struct.pack('<I',0)); kh(4,1)
+check('no main-screen meter window (menu / popup): long press passes to stock', flk(4,2)==1 and flon()==0)
+mu.mem_write(HWM,struct.pack('<I',0x7777)); kh(4,3)
 print(); print('RESULT:','ALL CHECKS PASS' if ok else 'FAILURES PRESENT'); sys.exit(0 if ok else 1)

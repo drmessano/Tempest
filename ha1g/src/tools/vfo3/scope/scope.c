@@ -124,9 +124,13 @@ typedef struct {
   u8 bw_a6f, bw_a65, bw_a63, bw_w;     /* last window's averages; samples in the window */
   u8 bw_cyc, bw_pad3, bw_pad4, bw_pad5; /* ticks, for cycling the three readings */
   u32 boot_t;                          /* D036: xTickCount at the last main-screen init (a restart makes it go backwards) */
+  /* D047: flashlight - long press of key 1 / 2 / 3 on the standby screen fills the screen red / white / green */
+  u8 fl, fl_col, fl_pass, fl_eat;      /* on; colour 0..2; key whose release goes on to stock; key whose rest of press we swallow */
+  u8 fl_bk, sb_down, fl_p2, fl_p3;     /* backlight was on before; standby key held down (seen by key_hook) */
+  u32 hw_fl;                           /* full-screen window */
 } st_t;
 #define S ((st_t*)0x2001B000)
-#define SMAGIC 0x50430003u   /* D005: changed per build so a flash without a power cycle starts clean */
+#define SMAGIC 0x50430004u   /* D005: changed per build so a flash without a power cycle starts clean */
 
 static void st_init(void){
   if (S->magic == SMAGIC) return;
@@ -136,6 +140,8 @@ static void st_init(void){
 }
 
 static void th_install(void);   /* D020, below */
+static void fl_light(u8 *r,u32 lvl);   /* D047, below */
+static void fl_restore(void);
 
 static void delay_us(u32 us){
   u32 clk=SYSCLK/1000000u; if (clk<8||clk>400) clk=200;
@@ -293,7 +299,7 @@ static u32 want_freq(void){
 void scope_tick_even(u8 *r){
   st_init();
   if (S->nohop<255) S->nohop++;
-  if (!CFG.enable || !CFG.even_hops) return;
+  if (!CFG.enable || !CFG.even_hops || S->fl) return;
   if (!(S->hw_scope || S->hw_meter)) return;
   int tx = (r[0xd]==1);
   int busy = tx || r[0xc]!=2 || (RXDRV[0]&1) || RXDRV[0xa] || (r[8]&2) || (r[8]&8) || (r[9]&0x80);
@@ -446,6 +452,7 @@ int bw_label(char *b){
 void scope_tick(u8 *r){
   st_init(); th_install();
   if (!CFG.enable) return;
+  if (S->fl){ if (!(r[8]&0x80)) fl_light(r,15); return; }   /* D047: flashlight on: no sweep, no drawing; keep the backlight on */
   S->tick++;
   if (S->nohop<255) S->nohop++;
   int tx = (r[0xd]==1);
@@ -805,6 +812,7 @@ __attribute__((minsize)) static void cb_win(wmmsg_t *m){
   if (m->MsgId==0x0f){            /* WM_PAINT */
     if (m->hWin==S->hw_meter) draw_meter(160);
     if (m->hWin==S->hw_wf) draw_wf();
+    if (S->fl && m->hWin==S->hw_fl){ static const u32 col[3]={0xFFFF0000u,0xFFFFFFFFu,0xFF00FF00u}; fill(TRAW(col[S->fl_col%3]),0,0,159,127); return; }
     if (m->hWin==S->hw_scope){
       if (!S->scope_off){ int hg=S->layout>=2?27:30; draw_scope(0,hg-10,hg-9); }
       else if (S->layout>=2) fill(TBG(C_BG),0,0,159,26);   /* D008: hide the stock Menu/Exit bar under it */
@@ -812,7 +820,8 @@ __attribute__((minsize)) static void cb_win(wmmsg_t *m){
     return;
   }
   if (m->MsgId==0x0b){            /* WM_DELETE */
-    if (m->hWin==S->hw_meter){ S->hw_meter=0; S->hdlg=0; }
+    if (S->hw_fl && m->hWin==S->hw_fl){ S->hw_fl=0; if (S->fl) fl_restore(); }
+    if (m->hWin==S->hw_meter){ S->hw_meter=0; S->hdlg=0; if (S->fl){ S->hw_fl=0; fl_restore(); } }
     if (m->hWin==S->hw_scope) S->hw_scope=0;
     if (m->hWin==S->hw_wf) S->hw_wf=0;
   }
@@ -828,6 +837,7 @@ void dlg_hook(wmmsg_t *m){
   u8 lay=MAINDLG[0];
   u32 ctx=*(volatile u32*)(MAINDLG+8);
   if (ctx){ u8 *radio=*(u8**)(ctx+4); if (radio && (radio[0xa]&0x40)) return; }
+  S->fl=0; S->hw_fl=0; S->fl_pass=0; S->fl_eat=0;
   S->layout=lay; S->hw_meter=0; S->hw_scope=0; S->hw_wf=0; S->hdlg=m->hWin; S->rxslot=0xff; S->hw_tag=0; S->tag_slot=0xff;
   if (lay==1){
     S->hw_meter=WM_CreateChild(0,0,160,16,m->hWin,3,(void*)cb_win,0);  /* SHOW|HASTRANS */
@@ -1410,6 +1420,7 @@ void sk_map(u32 id,u8 *msg){
    (and stops/starts the sweep); the key's own stock function is left alone. */
 void key_hook(u32 key, u32 ev){
   st_init();
+  if (ev==1) S->sb_down=(u8)key; else if (ev==3 || ev==4) S->sb_down=0;   /* D047: the key is down on the standby screen */
   if (!CFG.toggle_key || key!=CFG.toggle_key || ev!=2) return;
   scope_cycle();
 }
@@ -1572,6 +1583,61 @@ __attribute__((minsize)) static int pd_held(u8 key){
   u8 slot= key==0x12? 5 : (u8)(key-0x11);
   return KEYSCAN[slot]==key;
 }
+/* ---------------- D047: flashlight ----------------------------------------------------------------
+   Long press of key 1 / 2 / 3 (key codes 2 / 3 / 4: the code is the digit + 1) on the standby screen fills the whole screen
+   red / white / green at full backlight.  Another long press of one of the three switches colour; a short
+   press of one of them, or any other key, ends it (that key does nothing else), the PTT key ends it and keys as usual.
+   An opaque full-screen child of the main dialog (like the waterfall page) does the painting, so no stock
+   redraw shows through; the sweep and its drawing stand still meanwhile (scope_tick).  Backlight: the stock
+   level setter (radio vtable +0x14 = 0xe52c(radio, level), level 0 = off, 15 = full) is set to 15, then back to the user's level
+   (or off, if the light was off).  Flashlight keys are swallowed in the Mmi queue filter (pd_filter). */
+static void fl_light(u8 *r,u32 lvl){
+  u32 vt=*(u32*)(r+0x8c); if (!vt) return;
+  u32 fn=*(u32*)(vt+0x14); if (!fn) return;
+  ((void(*)(u8*,u32))fn)(r,lvl);
+}
+static void fl_restore(void){
+  u8 *r=radio_ptr(); S->fl=0; S->fl_pass=0;
+  if (r){ u8 *st=*(u8**)(r+0x28); if (st) fl_light(r,S->fl_bk? (u32)(st[0x55]>>4) : 0); }
+  S->dirty=1; S->rxslot=0xff;
+}
+__attribute__((minsize)) static void fl_stop(void){
+  if (!S->fl) return;
+  if (S->hw_fl){ u32 h=S->hw_fl; S->hw_fl=0; WM_DeleteWin(h); }
+  fl_restore();
+}
+__attribute__((minsize)) static void fl_start(u8 c,u8 *r){
+  if (!S->fl){
+    S->fl_bk=(r[8]>>7)&1;
+    S->hw_fl=WM_CreateChild(0,0,160,128,S->hdlg,2,(void*)cb_win,0);
+    if (!S->hw_fl) return;
+    S->fl=1;
+  }
+  S->fl_col=c; fl_light(r,15); WM_Invalidate(S->hw_fl);
+}
+/* returns 1 = swallow this key message */
+__attribute__((minsize)) static u32 fl_filter(u8 key,u32 ev,u8 *r){
+  if (!CFG.enable || !r) return 0;
+  int c= (key>=2 && key<=4)? key-2 : -1;
+  if (!S->fl){
+    if (ev==1) S->fl_eat=0;
+    else if (key==S->fl_eat){ if (ev==3 || ev==4) S->fl_eat=0; return 1; }   /* rest of the press that ended it */
+    if (c>=0 && ev==2 && S->sb_down==key && S->hdlg && S->hw_meter && !*(volatile u8*)0x1fff9855){
+      fl_start((u8)c,r);
+      if (S->fl){ S->fl_pass=key; return 1; }                               /* the long press is ours; its release goes to stock */
+    }
+    return 0;
+  }
+  if (key==S->fl_pass && (ev==3 || ev==4)){ S->fl_pass=0; return 0; }
+  if (key==0x12){ if (ev==1) fl_stop(); return 0; }                          /* PTT: light off, transmit as usual */
+  if (c>=0){
+    if (ev==2) fl_start((u8)c,r);
+    else if (ev==3){ fl_stop(); }
+    return 1;
+  }
+  if (ev==1){ fl_stop(); S->fl_eat=key; }
+  return 1;
+}
 /* raw = Mmi queue buffer, got = xQueueReceive result, r = radio; returns 1 = process raw, 0 = nothing to do */
 __attribute__((minsize)) u32 pd_filter(u8 *raw,u32 got,u8 *r){
   st_init(); span_load();
@@ -1585,6 +1651,7 @@ __attribute__((minsize)) u32 pd_filter(u8 *raw,u32 got,u8 *r){
   }
   if (raw[0]!=1) return 1;                                   /* not a key message */
   u8 key=raw[1]; u32 ev=*(u32*)(raw+4);
+  if (fl_filter(key,ev,r)) return 0;                         /* D047 flashlight */
   if (S->pd_key && key==S->pd_key){
     if (ev==3 || ev==4) S->pd_key=0;                         /* released in time: drop down + release */
     return 0;
