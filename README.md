@@ -36,48 +36,50 @@ Menu → Radio Setting → **16 Theme** picks the look of the whole screen, stoc
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/img/ha1g_dual_rx.png" alt="Stock theme" width="100%"><br><b>Stock.</b> The radio's own blue, white and green.</td>
-<td width="50%" valign="top"><img src="docs/img/yinxing_dark_rx.png" alt="Dark theme" width="100%"><br><b>Dark.</b> The same layout on a dark background.</td>
+<td valign="top"><img src="docs/img/ha1g_dual_rx.png" alt="Stock theme" width="300"><br><b>Stock.</b> The radio's own blue, white and green.</td>
+<td valign="top"><img src="docs/img/yinxing_dark_rx.png" alt="Dark theme" width="300"><br><b>Dark.</b> The same layout on a dark background.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared theme" width="100%"><br><b>Infrared.</b> Black and red, easy on dark-adapted eyes. Receiving is a dark maroon card, transmitting a solid red one.</td>
-<td valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost theme" width="100%"><br><b>Ghost.</b> Black and green, with lime for the selected VFO and for transmit.</td>
+<td valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared theme" width="300"><br><b>Infrared.</b> Black and red, easy on dark-adapted eyes. Receiving is a dark maroon card, transmitting a solid red one.</td>
+<td valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost theme" width="300"><br><b>Ghost.</b> Black and green, with lime for the selected VFO and for transmit.</td>
 </tr>
 </table>
 
-<sub>Infrared and Ghost pictures are renders made by recolouring the stock screenshots with the firmware's own colour rules. Colours, transmit and waterfall screens and the build notes are in [YINXING.md](YINXING.md).</sub>
+<p align="center"><img src="docs/img/yinxing_flashlight.png" alt="Flashlight: the whole screen red, white or green" width="480"><br><b>Flashlight.</b> On the standby screen, a long press on <code>1</code>, <code>2</code> or <code>3</code> fills the screen red, white or green at full backlight.</p>
+
+<sub>Infrared and Ghost pictures and the flashlight picture are renders, not photos: the first two recolour the stock screenshots with the firmware's own colour rules. Colours, transmit and waterfall screens and the build notes are in [YINXING.md](YINXING.md).</sub>
 
 ## Features (HA1G and HA1UV)
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/img/ha1g_single.png" alt="Single VFO with S-meter / S-Bar and band scope" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_single.png" alt="Single VFO with S-meter / S-Bar and band scope" width="300"><br>
 <b>S-meter / S-Bar and band scope.</b> A signal bar from S1 to S9+40 with a reading such as <code>S6.3</code>, and a row of bars showing activity around your frequency. The scope only sweeps while your channel is quiet.</td>
-<td width="50%" valign="top"><img src="docs/img/ha1g_waterfall.png" alt="Waterfall view with marker and tone tag" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_waterfall.png" alt="Waterfall view with marker and tone tag" width="300"><br>
 <b>Waterfall.</b> A scrolling spectrum history with a marker that follows the strongest signal. The top line shows your frequency, the tone you receive and the marker frequency. In frequency mode, the knob moves the marker and <b>Menu</b> tunes to it. A long press on <code>0</code> cycles Bars, Waterfall and Off.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/ha1g_dual_rx.png" alt="Dual VFO view, receiving VFO in green" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_dual_rx.png" alt="Dual VFO view, receiving VFO in green" width="300"><br>
 <b>Dual and triple VFO.</b> Band C is added, and <code>#</code> switches between single, dual and triple views. The VFO cards sit below the S-meter and fill the screen. The receiving VFO's card turns green.</td>
-<td valign="top"><img src="docs/img/ha1g_triple_tx.png" alt="Triple VFO view, transmitting VFO in red" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_triple_tx.png" alt="Triple VFO view, transmitting VFO in red" width="300"><br>
 <b>Side Key PTT.</b> In the dual and triple views, the side keys can transmit on the other VFOs without changing your selection. The transmitting card turns red and the meter shows power and battery.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/ha1g_tone_tag.png" alt="Dual VFO view with a yellow tone tag on the receiving VFO" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_tone_tag.png" alt="Dual VFO view with a yellow tone tag on the receiving VFO" width="300"><br>
 <b>Tone tag.</b> While you receive, the VFO shows the CTCSS or DCS tone it hears. The tag is green when it matches the channel's RX tone and yellow when it does not.</td>
-<td valign="top"><img src="docs/img/ha1g_ptt_delay.png" alt="PTT Delay settings page" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_ptt_delay.png" alt="PTT Delay settings page" width="300"><br>
 <b>PTT Delay.</b> Radio Setting → Key Function → PTT Delay, from 100 to 500 ms. A brushed PTT key does not transmit.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/ha1g_soft_key_bar.png" alt="Dual VFO view with the soft key bar hidden" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_soft_key_bar.png" alt="Dual VFO view with the soft key bar hidden" width="300"><br>
 <b>Soft Key Bar.</b> Radio Setting → Key Function → Soft Key Bar can hide the Menu/Exit bar and give the space to the VFO cards. The keys work the same.</td>
-<td valign="top"><img src="docs/img/ha1g_vfo_rows.png" alt="Channel list with VFO-A, VFO-B and VFO-C rows" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_vfo_rows.png" alt="Channel list with VFO-A, VFO-B and VFO-C rows" width="300"><br>
 <b>VFO rows.</b> The channel list shows VFO-A, VFO-B and VFO-C rows.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/ha1g_band_scope_page.png" alt="Band Scope settings page" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_band_scope_page.png" alt="Band Scope settings page" width="300"><br>
 <b>Scope width.</b> Choose ±90 to ±450 kHz in Radio Setting → Band Scope. The page shows the step between bars, and your choice is remembered.</td>
-<td valign="top"><img src="docs/img/ha1g_theme_page.png" alt="Theme page in the Dark theme, listing Stock, Dark, Infrared and Ghost" width="100%"><br>
+<td valign="top"><img src="docs/img/ha1g_theme_page.png" alt="Theme page in the Dark theme, listing Stock, Dark, Infrared and Ghost" width="300"><br>
 <b>Themes.</b> Radio Setting → Theme picks Stock, Dark, Infrared or Ghost. Your choice is saved across power-off. The radio also boots with the Tempest logo shown at the top of this page.</td>
 </tr>
 </table>

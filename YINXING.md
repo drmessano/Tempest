@@ -13,12 +13,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared, receiving" width="100%"><br><b>Receiving.</b></td>
-<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_tx.png" alt="Infrared, transmitting" width="100%"><br><b>Transmitting.</b></td>
-<td width="33%" valign="top"><img src="docs/img/yinxing_infrared_waterfall.png" alt="Infrared, waterfall" width="100%"><br><b>Waterfall.</b></td>
+<td valign="top"><img src="docs/img/yinxing_infrared_rx.png" alt="Infrared, receiving" width="240"><br><b>Receiving.</b></td>
+<td valign="top"><img src="docs/img/yinxing_infrared_tx.png" alt="Infrared, transmitting" width="240"><br><b>Transmitting.</b></td>
+<td valign="top"><img src="docs/img/yinxing_infrared_waterfall.png" alt="Infrared, waterfall" width="240"><br><b>Waterfall.</b></td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/yinxing_menu_infrared.png" alt="Infrared, theme menu" width="100%"><br><b>Theme menu.</b></td>
+<td valign="top"><img src="docs/img/yinxing_menu_infrared.png" alt="Infrared, theme menu" width="240"><br><b>Theme menu.</b></td>
 <td colspan="2" valign="top">
 
 Black and shades of red, no other hue. It replaces Tactical in theme slot 2 (the EEPROM theme field only has four values). Same rules as Ghost (strength ramp, recoloured icons, no fill on the Menu / Exit bar) except the receiving panel: it is dark maroon with bright red text, and the transmitting panel is the bright one.
@@ -43,12 +43,12 @@ Black and shades of red, no other hue. It replaces Tactical in theme slot 2 (the
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost, receiving" width="100%"><br><b>Receiving.</b></td>
-<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_tx.png" alt="Ghost, transmitting" width="100%"><br><b>Transmitting.</b></td>
-<td width="33%" valign="top"><img src="docs/img/yinxing_ghost_waterfall.png" alt="Ghost, waterfall" width="100%"><br><b>Waterfall.</b></td>
+<td valign="top"><img src="docs/img/yinxing_ghost_rx.png" alt="Ghost, receiving" width="240"><br><b>Receiving.</b></td>
+<td valign="top"><img src="docs/img/yinxing_ghost_tx.png" alt="Ghost, transmitting" width="240"><br><b>Transmitting.</b></td>
+<td valign="top"><img src="docs/img/yinxing_ghost_waterfall.png" alt="Ghost, waterfall" width="240"><br><b>Waterfall.</b></td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/yinxing_menu_ghost.png" alt="Ghost, theme menu" width="100%"><br><b>Theme menu.</b></td>
+<td valign="top"><img src="docs/img/yinxing_menu_ghost.png" alt="Ghost, theme menu" width="240"><br><b>Theme menu.</b></td>
 <td colspan="2" valign="top">
 
 | Role | Colour |
@@ -69,6 +69,8 @@ There is no red: transmit is the lime (the brightest colour on screen). Stock an
 </table>
 
 ## Flashlight
+<img src="docs/img/yinxing_flashlight.png" alt="Flashlight: the whole screen red, white or green" width="420"><br><sub>A mock-up, not a photo: the screen at full backlight in each colour.</sub>
+
 On the standby screen a long press on `1`, `2` or `3` fills the screen **red**, **white** or **green** at full backlight (red keeps night vision). Another long press switches colour; a short press on one of them, or any other key, turns it off, and PTT turns it off and transmits. The backlight returns to your setting. Details are in [MANUAL.md](MANUAL.md). It is in both the HA1G and HA1UV builds and has **not been tried on a radio yet**.
 
 ## What changed
