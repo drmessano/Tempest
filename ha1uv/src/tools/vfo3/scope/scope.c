@@ -726,7 +726,7 @@ __attribute__((minsize)) static void draw_wf(void){
   if (S->scope_center){ fmt_f(S->scope_center,b); GUI_SetColor(0xFF78E1FFu); text(b,1,1,52,9,0); }
   if (f){ fmt_f(f,b); GUI_SetColor(0xFFFFFFFFu); text(b,107,1,159,9,1); }
   { char t[16];
-    if (!S->txon && tone_label(t)){ int y=tone_warn(); fill(y? C_AMB : C_RX,53,0,106,9); GUI_SetColor(y? (S->theme==2? TRAW(GDARK) : 0xFF000000u) : WHT_ON_RX); text(t,53,1,106,9,2); } }
+    if (!S->txon && tone_label(t)){ int y=tone_warn(); fill(y? C_AMB : C_RX,53,0,106,9); GUI_SetColor(y? (S->theme==2? TRAW(GDARK) : 0xFF000000u) : GL? TRAW(GDARK) : WHT_ON_RX); text(t,53,1,106,9,2); } }
   wf_marks_begin();                   /* D063: centre / hand bar in the scope strip (core wfmark.c) */
   draw_scope(10,25,0);
   for (int t=0;t<3;t++){ int mx=x0+S->mk*bw+1; fill(0xFFE00000u,mx-2+t,10+t,mx+2-t,10+t); }   /* D010: red marker triangle */
@@ -1120,7 +1120,7 @@ static void tag_cb(wmmsg_t *m){
       bg= red? 0xFFFFFFFFu : C_TXP; fg= red? C_TXP : 0xFFFFFFFFu;
     }
     else if (k? bw_warn() : tone_warn()){ bg=C_AMB; fg=0xFF000000u; }     /* signal is not what the channel is set to (D038: tone too) */
-    if (GL){ if (!k && S->txl) fg=TRAW(GDARK); else if (k? bw_warn() : tone_warn()){ if (S->theme==2) fg=TRAW(GDARK); } else fg=TRAW(green? GDARK : GRXT); }   /* Ghost / Crimson: dark text on the tag box (Crimson: red on the maroon RX box); a warning box keeps its stock text colour in Ghost (dark olive box) */
+    if (GL){ if (!k && S->txl) fg=TRAW(GDARK); else if (k? bw_warn() : tone_warn()){ if (S->theme==2) fg=TRAW(GDARK); } else fg=TRAW(GDARK); }   /* idle after RX: black text on the box (Infrared too) */   /* Ghost / Crimson: dark text on the tag box (Crimson: red on the maroon RX box); a warning box keeps its stock text colour in Ghost (dark olive box) */
     fill(bg,0,0,w,h);
     GUI_SetFont((S->layout==3 || (k && CFG.bw_diag))? FONT8 : FONT10); GUI_SetTextMode(2); GUI_SetColor(fg);
     text(b,0,0,w,h,2|12);                                    /* centred both ways */
