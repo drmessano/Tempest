@@ -13,7 +13,7 @@ def run(fn,args=()):
     for i,a in enumerate(args): mu.reg_write(UC_ARM_REG_R0+i,a)
     mu.reg_write(UC_ARM_REG_SP,SP0); mu.reg_write(UC_ARM_REG_LR,STOP|1); mu.emu_start(fn|1,STOP,count=400000)
     return mu.reg_read(UC_ARM_REG_R0)
-mu.mem_write(S,(0x50430003).to_bytes(4,'little'))
+mu.mem_write(S,(int(os.environ.get('SMAGIC','0x50430003'),16)).to_bytes(4,'little'))
 stock=[(255,255,255),(0,0,0),(160,160,160),(30,80,200),(0,0,128),(0,174,239),(0,160,0),(224,0,0),(240,208,0),(80,80,200),(200,200,0)]
 ok=True
 for th,name,model in ((1,'Dark',P.DARK),(2,'Crimson',P.CRIMSON),(3,'Ghost',P.GHOST),(0,'Stock',None)):
