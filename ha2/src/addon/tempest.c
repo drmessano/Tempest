@@ -287,7 +287,7 @@ static u32 th_empty(u32 bg, u32 fg, u32 stock){
 #define GBAR  (S->theme == 3 ? 0xFF10322Au : 0xFF340606u)                       /* header / selection bar / empty meter */
 #define GRXT  (S->theme == 3 ? GDARK : 0xFFFF3030u)                             /* text on the receiving panel / badge: Ghost black, Infrared red on maroon */
 #define G_RXC  (S->theme == 3 ? 0xFF75F271u : 0xFFCF2626u)                      /* the tag box on a black card (Infrared: what the HA1 mapper makes of the stock green box, (207,38,38)) */
-#define G_ACC  (S->theme == 3 ? 0xFFD5FF77u : 0xFFE32A2Au)                      /* the TX tag box (Infrared: the stock red box mapped as on the HA1, (227,42,42)) */
+#define G_ACC  (S->theme == 3 ? 0xFFD5FF77u : 0xFFFF2828u)                      /* the TX tag box */
 #define G_WARN (S->theme == 3 ? 0xFF56641Eu : 0xFFFF3030u)                      /* tone / bandwidth mismatch box (HA1 Ghost: dark olive) */
 #define WHT_ON_RX (GL ? TRAW(GRXT) : 0xFFFFFFFFu)
 #define WHT_ON_ACC (GL ? TRAW(GDARK) : 0xFFFFFFFFu)                             /* text on the bright TX / RX badges is dark */
