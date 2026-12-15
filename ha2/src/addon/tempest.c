@@ -286,6 +286,8 @@ static u32 th_empty(u32 bg, u32 fg, u32 stock){
 #define GDARK (S->theme == 3 ? 0xFF05100Cu : 0xFF080000u)                       /* the theme's black */
 #define GBAR  (S->theme == 3 ? 0xFF10322Au : 0xFF340606u)                       /* header / selection bar / empty meter */
 #define GRXT  (S->theme == 3 ? GDARK : 0xFFFF3030u)                             /* text on the receiving panel / badge: Ghost black, Infrared red on maroon */
+#define G_RXC  (S->theme == 3 ? 0xFF75F271u : 0xFF5C0A0Au)                      /* the theme's receiving panel colour */
+#define G_ACC  (S->theme == 3 ? 0xFFD5FF77u : 0xFFFF2828u)                      /* transmitting panel / warning box colour */
 #define WHT_ON_RX (GL ? TRAW(GRXT) : 0xFFFFFFFFu)
 #define WHT_ON_ACC (GL ? TRAW(GDARK) : 0xFFFFFFFFu)                             /* text on the bright TX / RX badges is dark */
 
@@ -663,7 +665,7 @@ static void draw_scope(void){
   fill(TBG(0xFF0000FFu), 0, 0, 159, 9);
   if (S->center){ GUI_SetColor(0xFF78E1FFu); mhz5(S->center, b); text(b, 1, 1, 70, 9, 0); }
   if (S->center && S->mk < n){ GUI_SetColor(C_FG); mhz5(S->center + (u32)(((s32)S->mk - h) * (s32)step()), b); text(b, 89, 1, 158, 9, 1); }
-  if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
+  if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(GL ? TRAW(y ? G_ACC : G_RXC) : TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
     GUI_SetColor(y ? (S->theme == 2 ? TRAW(GDARK) : 0xFF000000u) : WHT_ON_RX); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
   draw_bars(10, 16, 0);
   if (S->mk < n) for (int t = 0; t < 3; t++){ int mx = x0 + S->mk * bw + bw / 2; fill(C_TRI, mx - 2 + t, 10 + t, mx + 2 - t, 10 + t); }   /* red marker triangle */
@@ -1176,9 +1178,14 @@ static void tag_cb(wmmsg_t *m){
     u32 bg = g == 1 ? C_TAGW : C_TAGG, fg = g == 1 ? C_TAGG : C_TAGW;   /* D033: the HA1UV's tag colours (screen (8,121,49) / (239,243,255)) */
     if (S->txl){ bg = g == 2 ? C_TAGW : C_TXP; fg = g == 2 ? C_TXP : C_TAGW; }   /* cards-txlabel: the RX rule in red (red card: white tag, red text) */
     else if (tone_warn()){ bg = C_AMB; fg = 0xFF000000u; }
-    if (GL){ if (S->txl) fg = TRAW(GDARK); else if (tone_warn()){ if (S->theme == 2) fg = TRAW(GDARK); } else fg = TRAW(g == 1 ? GDARK : GRXT); }   /* Infrared / Ghost: dark text on the tag box (Infrared: red on the maroon RX box) */
-    fill(TRAW(bg), 0, 0, w, h);
-    GUI_SetFont(S->layout < 3 ? TAG_FONT : (const void *)&FONT6); GUI_SetTextMode(2); GUI_SetColor(TRAW(fg));   /* D032: 13 px stock font, 51 px for "CTC 141.3" */
+    if (GL){                                         /* Infrared / Ghost: the theme's own colours (TRAW skips the mapper, so the stock red / amber / green must not be used) */
+      if (S->txl){ bg = g == 2 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 ? TRAW(G_ACC) : TRAW(GDARK); }
+      else if (tone_warn()){ bg = TRAW(G_ACC); fg = TRAW(GDARK); }
+      else if (g == 1){ bg = S->theme == 3 ? TRAW(GDARK) : TRAW(0xFFFF3030u); fg = S->theme == 3 ? TRAW(G_RXC) : TRAW(GDARK); }
+      else { bg = TRAW(G_RXC); fg = TRAW(GRXT); }
+      fill(bg, 0, 0, w, h);
+    } else fill(TRAW(bg), 0, 0, w, h);
+    GUI_SetFont(S->layout < 3 ? TAG_FONT : (const void *)&FONT6); GUI_SetTextMode(2); GUI_SetColor(GL ? fg : TRAW(fg));   /* D032: 13 px stock font, 51 px for "CTC 141.3" */
     /* centred both ways. cards-txlabel: 3 VFOs, FONT6 "CTC 100.0" / "CTC 141.3" advance 54 px (ink 53, each glyph's
        blank column on its left) filled the old 54-px tag, so the first C sat on the tag's edge and read as "I". Now the
        tag is 55 px and the text rect starts 1 px in (x1..55): ink x1..53, 1 px of tag colour each side. */
