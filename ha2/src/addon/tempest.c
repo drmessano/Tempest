@@ -1179,9 +1179,9 @@ static void tag_cb(wmmsg_t *m){
     if (S->txl){ bg = g == 2 ? C_TAGW : C_TXP; fg = g == 2 ? C_TXP : C_TAGW; }   /* cards-txlabel: the RX rule in red (red card: white tag, red text) */
     else if (tone_warn()){ bg = C_AMB; fg = 0xFF000000u; }
     if (GL){                                         /* Infrared / Ghost: the theme's own colours (TRAW skips the mapper, so the stock red / amber / green must not be used) */
-      if (S->txl){ bg = g == 2 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 ? TRAW(G_ACC) : TRAW(GDARK); }
+      if (S->txl){ bg = g == 2 && S->theme != 3 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 && S->theme != 3 ? TRAW(G_ACC) : TRAW(GDARK); }   /* Ghost: always the bright box, dark text (no flip when the card turns bright) */
       else if (tone_warn()){ bg = TRAW(G_ACC); fg = TRAW(GDARK); }
-      else if (g == 1){ bg = S->theme == 3 ? TRAW(GDARK) : TRAW(0xFFFF3030u); fg = S->theme == 3 ? TRAW(G_RXC) : TRAW(GDARK); }
+      else if (g == 1 && S->theme != 3){ bg = TRAW(0xFFFF3030u); fg = TRAW(GDARK); }
       else { bg = TRAW(G_RXC); fg = TRAW(GRXT); }
       fill(bg, 0, 0, w, h);
     } else fill(TRAW(bg), 0, 0, w, h);
