@@ -288,6 +288,7 @@ static u32 th_empty(u32 bg, u32 fg, u32 stock){
 #define GRXT  (S->theme == 3 ? GDARK : 0xFFFF3030u)                             /* text on the receiving panel / badge: Ghost black, Infrared red on maroon */
 #define G_RXC  (S->theme == 3 ? 0xFF75F271u : 0xFF5C0A0Au)                      /* the theme's receiving panel colour */
 #define G_ACC  (S->theme == 3 ? 0xFFD5FF77u : 0xFFFF2828u)                      /* transmitting panel / warning box colour */
+#define G_WARN (S->theme == 3 ? 0xFF56641Eu : 0xFFFF2828u)                      /* tone / bandwidth mismatch box (HA1 Ghost: dark olive) */
 #define WHT_ON_RX (GL ? TRAW(GRXT) : 0xFFFFFFFFu)
 #define WHT_ON_ACC (GL ? TRAW(GDARK) : 0xFFFFFFFFu)                             /* text on the bright TX / RX badges is dark */
 
@@ -665,7 +666,7 @@ static void draw_scope(void){
   fill(TBG(0xFF0000FFu), 0, 0, 159, 9);
   if (S->center){ GUI_SetColor(0xFF78E1FFu); mhz5(S->center, b); text(b, 1, 1, 70, 9, 0); }
   if (S->center && S->mk < n){ GUI_SetColor(C_FG); mhz5(S->center + (u32)(((s32)S->mk - h) * (s32)step()), b); text(b, 89, 1, 158, 9, 1); }
-  if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(GL ? TRAW(y ? C_AMB : G_RXC) : TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
+  if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(GL ? TRAW(y ? G_WARN : G_RXC) : TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
     GUI_SetColor(y ? (S->theme == 2 ? TRAW(GDARK) : 0xFF000000u) : WHT_ON_RX); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
   draw_bars(10, 16, 0);
   if (S->mk < n) for (int t = 0; t < 3; t++){ int mx = x0 + S->mk * bw + bw / 2; fill(C_TRI, mx - 2 + t, 10 + t, mx + 2 - t, 10 + t); }   /* red marker triangle */
@@ -1180,8 +1181,8 @@ static void tag_cb(wmmsg_t *m){
     else if (tone_warn()){ bg = C_AMB; fg = 0xFF000000u; }
     if (GL){                                         /* Infrared / Ghost: the theme's own colours (TRAW skips the mapper, so the stock red / amber / green must not be used) */
       if (S->txl){ bg = g == 2 && S->theme != 3 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 && S->theme != 3 ? TRAW(G_ACC) : TRAW(GDARK); }   /* Ghost: always the bright box, dark text (no flip when the card turns bright) */
-      else if (tone_warn()){ bg = TRAW(C_AMB); fg = S->theme == 2 ? TRAW(GDARK) : TRAW(0xFF000000u); }   /* the amber warning box stands out on the bright card, as on the HA1 (Ghost: black text) */
-      else if (g == 1 && S->theme != 3){ bg = TRAW(0xFFFF3030u); fg = TRAW(GDARK); }
+      else if (tone_warn()){ bg = TRAW(G_WARN); fg = S->theme == 2 ? TRAW(GDARK) : TRAW(0xFF000000u); }   /* as the HA1: Ghost dark olive box, black text; Infrared bright red, dark text */
+      else if (g == 1){ bg = TRAW(S->theme == 3 ? G_ACC : 0xFFFF3030u); fg = TRAW(GDARK); }   /* on the bright RX card the tag is the lighter box (HA1: the white tag, mapped to lime), so it stands out */
       else { bg = TRAW(G_RXC); fg = TRAW(GRXT); }
       fill(bg, 0, 0, w, h);
     } else fill(TRAW(bg), 0, 0, w, h);
