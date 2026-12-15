@@ -22,7 +22,7 @@ The maintainer of each radio updates that radio's column when they ship a releas
 | Waterfall marker tunes the VFO (knob moves it, Menu tunes) | v1.0.0 | v1.1.0 | v1.2.0 |
 | Waterfall colours follow the noise floor | v1.0.1 | v1.1.0 | v1.2.0 |
 | 4-decimal frequency display | v1.0.0 | v1.1.0 | v1.2.0 |
-| Themes: Stock, Dark, Tactical | v1.0.0 | v1.1.0 | v1.2.0 |
+| Themes: Stock, Dark, Tactical (this fork: Infrared and Ghost instead of Tactical, see YINXING.md) | v1.0.0 | v1.1.0 | v1.2.0 |
 | Tempest boot logo | v1.0.0 | v1.1.0 | v1.2.0 |
 | Live CTCSS/DCS tone tag on the receiving VFO, yellow when it is not the channel's RX tone | v1.1.0 | v1.1.0 | v1.2.0 |
 | Taller waterfall with the tuned frequency beside the marker frequency | v1.1.0 | v1.1.0 | v1.2.0 |

@@ -91,7 +91,7 @@ the battery voltage and a red **TX** badge.
 - It is off after a fresh install. Your on/off choice and width are remembered.
 - It only sweeps while your channel is quiet. It pauses while you receive, transmit, scan, use Monitor or listen to FM radio.
 
-**Flashlight** (Yinxing Edition). On the standby screen, a long press on `1`, `2` or `3` fills the whole screen with **red**, **white** or **green** at full backlight, so the radio works as a small light. Red keeps your night vision.
+**Flashlight** (Yinxing Edition). On the standby screen, a long press on `1`, `2` or `3` fills the whole screen with **red**, **white** or **green** at full backlight, so the radio works as a small light. Red keeps your night vision. On the HA2 the light covers the main screen below the status bar. It does nothing while the keypad is locked.
 - A long press on another of the three keys switches colour.
 - A short press on `1`, `2` or `3`, or any other key, turns it off (that key does nothing else). The **PTT** key turns it off and transmits as usual.
 - The backlight goes back to your setting. The band scope stands still while the flashlight is on.

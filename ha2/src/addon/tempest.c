@@ -116,7 +116,7 @@ typedef struct {
   u32 cand;        /* last, while it settles */
   u8 cand_t, rxslot, hlcol, pg_val;   /* pg_val: Band Scope page row */
   u32 pg_hwin, pg_parent;             /* settings page window, Radio Setting module to go back to */
-  u8 pg_which, theme, ptt_on, ptt_key; /* M11: page 0 Band Scope 1 Theme 2 Side Key PTT; theme 0 Stock 1 Dark 2 Tactical;
+  u8 pg_which, theme, ptt_on, ptt_key; /* M11: page 0 Band Scope 1 Theme 2 Side Key PTT; theme 0 Stock 1 Dark 2 Infrared 3 Ghost;
                                          side-key PTT on; side keys held as PTT (bit 1 SK1, bit 2 SK2) */
   u8 ptt_vfo, ptt_mine, txvfo, txset;  /* VFO the held side key keys; the next PTT is a side key's; VFO on the air */
   u8 tn_kind, tn_scan, tn_warn, tn_rxtone;  /* D015 tone tag: 0 none / 1 CTCSS / 2 DCS N / 3 DCS I; REG_51 in scan mode by
@@ -151,6 +151,11 @@ typedef struct {
                                                scope last recentred (-200 none); average of the home dBm over ~32 reads, 1/128 dB (0 none) */
   u16 tn_cv; u8 tn_cn, tn_cpad;             /* false DCS (core tone.c): DCS code being confirmed (kind << 12 | code); reads of it */
   u32 tn_c0, tn_cl;                         /* its first and last read (ms) */
+  u8 bkbright, fl, fl_col, fl_pass;         /* Ghost / Infrared: last background mapped was a bright (RX / TX) panel (common/theme.c);
+                                               flashlight: on, colour 0..2, key whose release goes on to stock */
+  u8 fl_eat, fl_bk, sb_down, fl_pad;        /* flashlight: key whose rest of press we swallow; backlight was on before; standby key held down */
+  u32 hw_fl;                                /* flashlight: full-screen window */
+  u32 fl_typ;                               /* flashlight: when a keypad key was last pressed (ms | 1): a frequency may be being typed */
 } st_t;
 _Static_assert(sizeof(st_t) <= 0x200, "state runs into the waterfall");
 #define S ((st_t *)ADDON_RAM)
@@ -200,11 +205,11 @@ static const u32 SPAN_STEP[5] = { 6250, 5000, 10000, 12500, 25000 };
 static u32 span_code(void){ u8 *st = settings(); return st ? st[TS_OFF] & 7 : 7; }
 static u32 step(void){ u32 c = span_code(); return c < 5 ? SPAN_STEP[c] : CFG.step_hz ? CFG.step_hz : 12500; }
 /* M11: bits 3-4 side-key PTT (01 on; 00 or blank 11 off, HA1G EEPROM 0xFC), bits 5-6 theme (0 Stock, 1 Dark,
-   2 Tactical; 3 = blank = Stock). D018: bit 7 Soft Key Bar, 0 Show, 1 Hide (radios already in use read 0 there) */
+   2 Infrared, 3 Ghost; a blank byte 0xFF = Stock: Ghost with every other bit set is the one byte value we never write). D018: bit 7 Soft Key Bar, 0 Show, 1 Hide (radios already in use read 0 there) */
 static void ts_load(void){
   u8 *st = settings(); if (!st) return;
   u8 b = st[TS_OFF], t = (u8)((b >> 5) & 3);
-  S->theme = t > 2 ? 0 : t; S->ptt_on = ((b >> 3) & 3) == 1; S->sk_hide = b >> 7;
+  S->theme = (t == 3 && b == 0xFF) ? 0 : t; S->ptt_on = ((b >> 3) & 3) == 1; S->sk_hide = b >> 7;
 }
 static void ts_write(u8 mask, u8 val){
   u8 *st = settings(); if (!st) return;
@@ -212,7 +217,7 @@ static void ts_write(u8 mask, u8 val){
   if (v != st[TS_OFF]){ st[TS_OFF] = v; EE_WRITE(0x9c + TS_OFF, 1, st + TS_OFF, 1); }
 }
 
-/* ---------------- M11: themes (Radio Setting -> 21 Theme: Stock / Dark / Tactical, HA1G D020) -----------------
+/* ---------------- M11: themes (Radio Setting -> 21 Theme: Stock / Dark / Infrared / Ghost, HA1G D020) -----------------
    Every emWin colour goes through LCD_SetColor 0x080276f4 / LCD_SetBkColor 0x08027684, which call through the
    colour API pointer at RAM 0x20003450 (stock: flash table 0x080d8b78 = SetColor 0x08079abc, SetBkColor 0x08079a04,
    SetDrawMode 0x08079c70; the stock firmware never changes it). th_install() points it at TH_API, whose two
@@ -226,6 +231,8 @@ static void ts_write(u8 mask, u8 val){
    again is not mapped twice. Our code tags colours in the alpha byte: 0xFE = background rule even via SetColor,
    0xFD = final colour (waterfall palettes). HA2 colours are ARGB with alpha 0xFF (opaque); anything with another
    alpha (transparent) is passed on unchanged. */
+/* Ghost's rule for the HA1G Menu / Exit soft-key bar (common/theme.c th_softbar): the HA2 has no such bar to find, so no. */
+static int th_softbar(void){ return 0; }
 #include "../common/theme.c"
 /* th_map: common/theme.c */
 #define TH_SETCOLOR FN(0x08079abc, void(*)(u32))
@@ -257,7 +264,7 @@ u32 th_pal(u32 c){ return TH_C2I(th_map(c, (c & 0xF0F0F0u) == 0xF0F0F0u)); }
    recolour it with the th_pal rule (near-white -> background). Stock theme: th_map returns the colour unchanged. */
 #define TH_I565  FN(0x08027304, u32(*)(u32))
 #define TH_IM565 FN(0x08027334, u32(*)(u32))
-static u32 th_icon(u32 c){ return th_map(c, (c & 0xF0F0F0u) == 0xF0F0F0u); }
+static u32 th_icon(u32 c){ u8 k = S->bkbright; u32 o = th_map(c, (c & 0xF0F0F0u) == 0xF0F0F0u); S->bkbright = k; return o; }   /* stateless: panel text keeps its state */
 u32 th_bi565(u32 i){ return th_icon(TH_I565(i)); }
 u32 th_bim565(u32 i){ return th_icon(TH_IM565(i)); }
 const u32 TH_API[3] = { (u32)th_setcolor, (u32)th_setbk, 0x08079c71u };
@@ -269,7 +276,18 @@ static void th_install(void){
 static u32 TBG(u32 c){ return S->theme ? (c & 0xFFFFFFu) | 0xFE000000u : c; }   /* background rule */
 static u32 TRAW(u32 c){ return S->theme ? (c & 0xFFFFFFu) | 0xFD000000u : c; }  /* final colour */
 /* empty bars on a themed page: a mix of the themed background and text colours (HA1G th_mix) */
-static u32 th_empty(u32 bg, u32 fg, u32 stock){ return S->theme ? TRAW(mix(th_map(bg, 1), th_map(fg, 0))) : stock; }
+static u32 th_empty(u32 bg, u32 fg, u32 stock){
+  u32 a = th_map(bg, 1), b = th_map(fg, 0);
+  if (S->theme >= 2){                              /* Infrared / Ghost: empty bar = 60% text colour (brighter than the 25% of Dark) */
+    u32 r = 0xFFFFFFFFu; for (int s = 0; s < 24; s += 8) r = (r & ~(255u << s)) | (((((a >> s) & 255) * 2 + ((b >> s) & 255) * 3) / 5) << s);
+    return TRAW(r); }
+  return S->theme ? TRAW(mix(a, b)) : stock; }
+#define GL (S->theme >= 2)                                                      /* Infrared and Ghost: bright RX / TX panels, strength ramp, dark text on them */
+#define GDARK (S->theme == 3 ? 0xFF05100Cu : 0xFF080000u)                       /* the theme's black */
+#define GBAR  (S->theme == 3 ? 0xFF10322Au : 0xFF340606u)                       /* header / selection bar / empty meter */
+#define GRXT  (S->theme == 3 ? GDARK : 0xFFFF3030u)                             /* text on the receiving panel / badge: Ghost black, Infrared red on maroon */
+#define WHT_ON_RX (GL ? TRAW(GRXT) : 0xFFFFFFFFu)
+#define WHT_ON_ACC (GL ? TRAW(GDARK) : 0xFFFFFFFFu)                             /* text on the bright TX / RX badges is dark */
 
 /* ---------------- timing and tuning ---------------- */
 static void delay_us(u32 us){
@@ -508,7 +526,7 @@ static u32 batt_mv(void){
 static void draw_tx(u32 bg, u32 fg, u32 em){
   const int by0 = 1, by1 = 5;
   u32 pw = tx_pw();
-  fill(em, MB_X, by0, MB_X + MB_W - 1, by1);
+  fill(S->theme == 2 ? TRAW(GBAR) : em, MB_X, by0, MB_X + MB_W - 1, by1);
   fill(C_SOVER, MB_X, by0, MB_X + (int)(MB_W * (pw + 1) / 4) - 1, by1);
   static const char *const PN[4] = { "L", "M", "H", "UH" };
   GUI_SetFont(&FONT6); GUI_SetTextMode(2); GUI_SetColor(fg);
@@ -520,7 +538,7 @@ static void draw_tx(u32 bg, u32 fg, u32 em){
   char b[10], *p; u32 mv = batt_mv();
   p = utoa_(mv / 1000, b); *p++ = '.'; *p++ = (char)('0' + (mv / 100) % 10); *p++ = (char)('0' + (mv / 10) % 10); *p++ = 'V'; *p = 0;
   text(b, 122, 0, 159, 7, 1);
-  fill(C_SOVER, 136, 8, 158, 15); GUI_SetColor(0xFFFFFFFFu); text("TX", 136, 8, 158, 15, 2);
+  fill(C_SOVER, 136, 8, 158, 15); GUI_SetColor(WHT_ON_ACC); text("TX", 136, 8, 158, 15, 2);
   (void)bg;
 }
 #define C_RXB 0xFF00A000u
@@ -538,7 +556,18 @@ static void draw_meter(void){
   fill(TBG(bg), 0, 0, 159, 15);                    /* M11: themed as the card behind it */
   if (S->tx){ draw_tx(bg, fg, em); S->shown = -200; return; }
   fill(em, MB_X, by0, MB_X + MB_W - 1, by1);
-  if (x > 0){ fill(C_SM, MB_X, by0, MB_X + (x < x9 ? x : x9) - 1, by1); if (x > x9) fill(C_SOVER, MB_X + x9, by0, MB_X + x - 1, by1); }
+  if (GL) fill(TRAW(GBAR), MB_X, by0, MB_X + MB_W - 1, by1);   /* dark trough so the strength ramp stands out */
+  if (x > 0){
+    if (GL){                                       /* ramp, brighter with strength: S1-3, S3-6, S6-9, S9+ (HA1G thresholds relative to S9) */
+      static const s8 zd[4] = { -48, -36, -18, 0 };
+      static const u32 zc[2][4] = { { 0xFF6E0E0Eu, 0xFFAA1414u, 0xFFE61C1Cu, 0xFFFF4646u }, { 0xFF64D6A4u, 0xFF75F271u, 0xFF94FD7Cu, 0xFFD5FF77u } };
+      for (int k = 0; k < 4; k++){ int a = meter_x(s9 + zd[k], s9, MB_W), e = k < 3 ? meter_x(s9 + zd[k + 1], s9, MB_W) : x;
+        if (e > x) e = x; else if (k < 3) e--;     /* 1 px gap at S3 / S6 / S9 when the fill goes past it */
+        if (e > a) fill(TRAW(zc[S->theme == 3][k]), MB_X + a, by0, MB_X + e - 1, by1); }
+    } else {
+      fill(C_SM, MB_X, by0, MB_X + (x < x9 ? x : x9) - 1, by1); if (x > x9) fill(C_SOVER, MB_X + x9, by0, MB_X + x - 1, by1);
+    }
+  }
   GUI_SetFont(&FONT6); GUI_SetTextMode(2);
   char b[12];
   static const s8 tk[] = { 1, 3, 5, 7, 9 };
@@ -556,17 +585,18 @@ static void draw_meter(void){
   /* D032: the single view's tone tag moved from here (over the scale labels) to the card's top row, as on the HA1UV */
   if (S->rx){                                                                     /* D013: green RX badge + VFO */
     int bx = t40 + 3; if (bx < 134) bx = 134;
-    fill(C_RXB, bx, 8, 159, 15); GUI_SetColor(0xFFFFFFFFu);
+    fill(C_RXB, bx, 8, 159, 15); GUI_SetColor(WHT_ON_RX);
     b[0] = 'R'; b[1] = 'X'; b[2] = vfo_letter(); b[3] = 0; text(b, bx, 8, 159, 15, 2);
   }
   S->shown = (s16)d;
 }
 
 /* ---------------- scope and waterfall ---------------- */
-static const u32 WF_PAL[3][8] = {
+static const u32 WF_PAL[4][8] = {
   { 0xFF000000u, 0xFF001E8Cu, 0xFF005ADCu, 0xFF00BEE6u, 0xFF78E678u, 0xFFFAE600u, 0xFFFF8C00u, 0xFFFF1E00u },
   { 0xFF000000u, 0xFF000E3Cu, 0xFF00286Eu, 0xFF005F78u, 0xFF37783Cu, 0xFF8C7D00u, 0xFF965000u, 0xFF961400u },   /* Dark (HA1G D020) */
-  { 0xFF080804u, 0xFF1C220Eu, 0xFF2E4616u, 0xFF506E1Eu, 0xFF829628u, 0xFFBEAA32u, 0xFFDC9628u, 0xFFEBD78Cu } }; /* Tactical: olive to amber */
+  { 0xFF080000u, 0xFF340606u, 0xFF640A0Au, 0xFF961010u, 0xFFC81616u, 0xFFF01E1Eu, 0xFFFF3C3Cu, 0xFFFF6464u },   /* Infrared: dark red up to bright red */
+  { 0xFF05100Cu, 0xFF10322Au, 0xFF1C5440u, 0xFF4EB086u, 0xFF5AC76Cu, 0xFF75F271u, 0xFF94FD7Cu, 0xFFD5FF77u } };  /* Ghost: dark teal up through the palette to lime */
 
 /* bar height 0..h for dBm d */
 int scope_h(s32 d, int h){
@@ -634,7 +664,7 @@ static void draw_scope(void){
   if (S->center){ GUI_SetColor(0xFF78E1FFu); mhz5(S->center, b); text(b, 1, 1, 70, 9, 0); }
   if (S->center && S->mk < n){ GUI_SetColor(C_FG); mhz5(S->center + (u32)(((s32)S->mk - h) * (s32)step()), b); text(b, 89, 1, 158, 9, 1); }
   if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
-    GUI_SetColor(y ? 0xFF000000u : 0xFFFFFFFFu); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
+    GUI_SetColor(y ? (S->theme == 2 ? TRAW(GDARK) : 0xFF000000u) : WHT_ON_RX); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
   draw_bars(10, 16, 0);
   if (S->mk < n) for (int t = 0; t < 3; t++){ int mx = x0 + S->mk * bw + bw / 2; fill(C_TRI, mx - 2 + t, 10 + t, mx + 2 - t, 10 + t); }   /* red marker triangle */
   for (int r = 0; r < WF_ROWS; r++){
@@ -643,7 +673,7 @@ static void draw_scope(void){
     int y = 26 + r, i = 0;
     while (i < n){
       int j = i; while (j + 1 < n && row[j + 1] == row[i]) j++;
-      if (row[i]) fill(TRAW(WF_PAL[S->theme < 3 ? S->theme : 0][row[i] & 7]), x0 + i * bw, y, x0 + j * bw + bw - 1, y);
+      if (row[i]) fill(TRAW(WF_PAL[S->theme < 4 ? S->theme : 0][row[i] & 7]), x0 + i * bw, y, x0 + j * bw + bw - 1, y);
       i = j + 1;
     }
   }
@@ -681,9 +711,16 @@ static void hop(void){
   S->sdirty = 1;
 }
 
+static void fl_restore(void);   /* flashlight, below */
+static void fl_light(u8 *r, u32 lvl);
 static void cb_win(wmmsg_t *m){
-  if (m->MsgId == 0x0f){ if (m->hWin == S->hw) draw_meter(); else if (m->hWin == S->hs) draw_scope(); return; }   /* WM_PAINT */
-  if (m->MsgId == 0x0b){ if (m->hWin == S->hw) S->hw = 0; if (m->hWin == S->hs) S->hs = 0; }                    /* WM_DELETE */
+  if (m->MsgId == 0x0f){                                                                                          /* WM_PAINT */
+    if (S->fl && m->hWin == S->hw_fl){ static const u32 col[3] = { 0xFFFF0000u, 0xFFFFFFFFu, 0xFF00FF00u }; fill(TRAW(col[S->fl_col % 3]), 0, 0, 159, 111); return; }   /* flashlight */
+    if (m->hWin == S->hw) draw_meter(); else if (m->hWin == S->hs) draw_scope(); return; }
+  if (m->MsgId == 0x0b){                                                                                          /* WM_DELETE */
+    if (S->hw_fl && m->hWin == S->hw_fl){ S->hw_fl = 0; if (S->fl) fl_restore(); }
+    if (m->hWin == S->hw){ S->hw = 0; if (S->fl){ S->hw_fl = 0; fl_restore(); } }
+    if (m->hWin == S->hs) S->hs = 0; }
   WM_DefaultProc(m);
 }
 
@@ -714,10 +751,10 @@ static void scope_show(void){
 }
 
 
-/* ---- D030: Tempest boot logo (HA1UV design E) ----
+/* ---- D030: Tempest boot logo (Yinxing Edition: the flying wing; upstream has HA1UV design E) ----
    The stock power-on module 0x080491a8 draws the boot picture (160 x 128 RGB565 at flash 0x080f6000, the CPS
    "User picture") with 0x08015a24, called at 0x080492dc; build_d030.py points that call here. Drawn with stock
-   emWin calls only: black / navy rows, the spectrum bars, a damped sine, the TEMPEST block wordmark, and the
+   emWin calls only: filled rectangles baked from the picture (yx_logo.h), and the
    build and stock version in the 6 px font (FONT8 is 8 px a character, 200 px for this line). The picture area
    in flash is left alone (a CPS picture upload still works, it is just not shown).
    Boot screen: a picture the user uploaded is shown again as stock does (0x08015a24); the Tempest logo
@@ -735,36 +772,18 @@ static int pic_user(void){                          /* 1: a picture the user upl
   for (int i = 0; i < 0xa000 / 4; i++){ u32 w = PIC_W[i]; all &= w; h = (h ^ w) * 16777619u; }
   return all != 0xFFFFFFFFu && h != PIC_FACTORY;
 }
-#define LG_TEAL  0x00B8A8u
-#define LG_ROYAL 0x2448DCu
-#define LG_AQUA  0x60F0DCu
-#define LG_GREY  0x788CA0u
-#define LG_NAVY  0x000C30u
-__attribute__((noinline)) static u32 lg_mix(u32 a, u32 b, int num, int den){
-  u32 c = 0;
-  for (int s = 0; s < 24; s += 8){ int x = (a >> s) & 255, y = (b >> s) & 255; c |= (u32)((x * den + (y - x) * num) / den) << s; }
-  return c;
-}
-__attribute__((noinline)) static void lg_rect(u32 c, int x0, int y0, int x1, int y1){ GUI_SetColor(0xFF000000u | c); GUI_FillRect(x0, y0, x1, y1); }
+#include "yx_logo.h"
+#define LG_VER_RGB 0x2C342Eu
 void logo_draw(void){
   if (pic_user()){ BOOT_PIC(); return; }                            /* the user's picture, as stock */
-  lg_rect(0, 0, 64, 159, 127);                                      /* black lower half */
-  for (int y = 0; y < 64; y++) lg_rect(lg_mix(0, LG_NAVY, y, 63), 0, y, 159, y);   /* black -> navy */
-  for (int i = 0; i < LG_NBAR; i++){                                 /* spectrum bars */
-    int top = LG_BASE - LG_HS[i], d = i - LG_NBAR / 2, den = LG_BASE - top, xa = LG_BX0 + i * LG_BW;
-    if (d < 0) d = -d;
-    if (den < 1) den = 1;
-    for (int y = top; y <= LG_BASE; y++)
-      lg_rect(d ? lg_mix(LG_TEAL, LG_ROYAL, (y - top) * 29 + 8 * d * den, 145 * den) : LG_AQUA, xa, y, xa + LG_BW - 2, y);
+  GUI_SetColor(0xFF000000u); GUI_FillRect(0, 0, 159, 127);          /* black */
+  const u8 (*r)[4] = YX_RC;
+  for (int i = 0; i < YX_NCOL; i++){
+    GUI_SetColor(0xFF000000u | YX_PAL[i]);
+    for (int k = 0; k < YX_CNT[i]; k++, r++) GUI_FillRect((*r)[0], (*r)[1], (*r)[2], (*r)[3]);
   }
-  int y = LG_SY0;                                                    /* damped sine, 2-bit deltas */
-  for (int x = LG_SX0; x <= LG_SX1; x++){
-    if (x > LG_SX0){ int k = x - LG_SX0 - 1; y += ((LG_SD[k >> 2] >> ((k & 3) * 2)) & 3) - 1; }
-    lg_rect(LG_ROYAL, x, y, x, y);
-  }
-  for (int i = 0; i < LG_NRECT; i++) lg_rect(0xFFFFFFu, LG_WR[i][0], LG_WR[i][1], LG_WR[i][2], LG_WR[i][3]);   /* TEMPEST */
   const void *of = GUI_SetFont(&FONT6); int om = GUI_SetTextMode(2);
-  GUI_SetColor(0xFF000000u | LG_GREY); text(LG_VER, 0, LG_VER_Y, 159, LG_VER_Y + 8, 2);
+  GUI_SetColor(0xFF000000u | LG_VER_RGB); text(LG_VER, 0, LG_VER_Y, 159, LG_VER_Y + 8, 2);
   GUI_SetTextMode(om); GUI_SetFont(of);
   LCD_Flush();
 }
@@ -791,6 +810,7 @@ static void panel_paint(u32 slot, int kind){       /* kind 0 stock colours, 1 gr
   int sel = slot == SELSLOT;
   u32 bg = kind == 2 ? C_TXP : kind ? C_RXP : sel ? C_PSEL : 0xFFFFFFFFu;
   u32 fg = (kind || sel) ? 0xFFFFFFFFu : 0xFF000000u;
+  if (kind && GL) fg = TRAW(kind == 1 ? GRXT : GDARK);   /* dark text on the bright RX / TX panels (set explicitly: the widgets' draw order cannot be relied on) */
   u32 h = WM_GetDlgItem(S->hdlg, 0x85e + (int)slot); if (h) HDR_SetBk(h, bg);
   for (int g = 0; g < 13; g++){ u32 t = WM_GetDlgItem(S->hdlg, PANEL_TXT[slot][g]); if (t) TXT_SetCol(t, fg); }
 }
@@ -1156,6 +1176,7 @@ static void tag_cb(wmmsg_t *m){
     u32 bg = g == 1 ? C_TAGW : C_TAGG, fg = g == 1 ? C_TAGG : C_TAGW;   /* D033: the HA1UV's tag colours (screen (8,121,49) / (239,243,255)) */
     if (S->txl){ bg = g == 2 ? C_TAGW : C_TXP; fg = g == 2 ? C_TXP : C_TAGW; }   /* cards-txlabel: the RX rule in red (red card: white tag, red text) */
     else if (tone_warn()){ bg = C_AMB; fg = 0xFF000000u; }
+    if (GL){ if (S->txl) fg = TRAW(GDARK); else if (tone_warn()){ if (S->theme == 2) fg = TRAW(GDARK); } else fg = TRAW(g == 1 ? GDARK : GRXT); }   /* Infrared / Ghost: dark text on the tag box (Infrared: red on the maroon RX box) */
     fill(TRAW(bg), 0, 0, w, h);
     GUI_SetFont(S->layout < 3 ? TAG_FONT : (const void *)&FONT6); GUI_SetTextMode(2); GUI_SetColor(TRAW(fg));   /* D032: 13 px stock font, 51 px for "CTC 141.3" */
     /* centred both ways. cards-txlabel: 3 VFOs, FONT6 "CTC 100.0" / "CTC 141.3" advance 54 px (ink 53, each glyph's
@@ -1181,7 +1202,8 @@ static void tempest_tick(u8 *ctx){
   st_init();
   if (!CFG.enable) return;
   S->ctx = ctx; S->tick++;
-  ts_load(); th_install();                         /* M11: theme / side-key PTT settings, colour API */
+  ts_load(); th_install();
+  if (S->fl){ if (!(RP[8] & 0x80)) fl_light(RP, 15); return; }   /* flashlight on: no sweep, no drawing; keep the backlight on */                         /* M11: theme / side-key PTT settings, colour API */
   if (S->rebuild){ S->rebuild = 0; main_rebuild(); }
   if (S->hold) S->hold--;
   /* home = the frequency the receiver sits on for the selected VFO. With two or three VFOs the stock
@@ -1246,6 +1268,8 @@ static int long0_press(u32 key, u32 ev);
 u32 key_hook(void *ctx, u32 key, u32 ev){
   u32 r = KeyMatch(ctx, key, ev);
   st_init();
+  if (ev == 1) S->sb_down = (u8)key; else if (ev == 3 || ev == 4) S->sb_down = 0;   /* flashlight: the key is down on the standby screen */
+  if (ev == 3 && key >= 1 && key <= 0xc) S->fl_typ = now_ms() | 1u;                  /* a keypad key was pressed: a frequency may be being typed */
   long0_press(key, ev);                            /* common/keys.c: long 0 cycles the scope (D040/D041 rules) */
   return r;
 }
@@ -1310,6 +1334,7 @@ void dlg_hook(wmmsg_t *m){
   if (m->MsgId != 0x1d || !CFG.enable) return;                   /* WM_INIT_DIALOG */
   st_init();
   S->hw = 0; S->hs = 0; S->hspan = 0; S->hdlg = 0; S->rebuild = 0;
+  S->fl = 0; S->hw_fl = 0; S->fl_pass = 0; S->fl_eat = 0;
   S->layout = MAIN_LAYOUT;
   if (S->layout < 1 || S->layout > 3) return;
   /* every layout: the meter strip on dialog rows 0..15. build_m04.py moves the two- and three-VFO
@@ -1470,6 +1495,63 @@ static void pd_write(u8 row){
   u8 v = st[PD_OFF]; if (v > 7 && v != 0xff) return;
   if (v != row){ st[PD_OFF] = row; EE_WRITE(0x9c + PD_OFF, 1, st + PD_OFF, 1); }
 }
+/* ---------------- Yinxing Edition: flashlight (HA1G D047) ----------------------------------------------------
+   On the standby screen a long press of key 1 / 2 / 3 (key codes 2 / 3 / 4: the code is the digit + 1, as toggle_key 1 is
+   key 0) fills the main screen red / white / green at full backlight. Another long press of one of the three switches
+   colour; a short press of one of them, or any other key, ends it (that key does nothing else); the PTT key ends it and
+   keys as usual. An opaque full-size child of the main dialog does the painting (dialog rows 16..127: the 16 px status
+   bar above it stays as it is); the sweep and its drawing stand still meanwhile (tempest_tick). Backlight: the stock level
+   setter [radio+0xf9] vtable +0x10 (radio, level), level 15 = full, 0 = off (as side_dark), then back to the user's level
+   (settings[0x55] >> 4), or off if the light was off. The keys are taken in pd_filter (the Mmi queue). A long press is only
+   ours when the key was seen going down on the standby screen (key_hook), the keypad is not locked and no keypad key was
+   pressed in the last 4 s (a frequency may be being typed: the HA1G / HA1UV read the stock "typing" flag, not found here). */
+static void fl_light(u8 *r, u32 lvl){
+  u32 vt = rd32(r + 0xf9); if (!vt) return;
+  u32 fn = rd32((const u8 *)vt + 0x10); if (!fn) return;
+  ((void (*)(u8 *, u32))fn)(r, lvl);
+}
+static void fl_restore(void){
+  S->fl = 0; S->fl_pass = 0;
+  u8 *st = settings(); if (st) fl_light(RP, S->fl_bk ? (u32)(st[0x55] >> 4) : 0);
+  S->dirty = 1; S->rxslot = 0xff;
+}
+static void fl_stop(void){
+  if (!S->fl) return;
+  if (S->hw_fl){ u32 h = S->hw_fl; S->hw_fl = 0; WM_DeleteWin(h); }
+  fl_restore();
+}
+static void fl_start(u8 c){
+  if (!S->fl){
+    S->fl_bk = (RP[8] >> 7) & 1;
+    S->hw_fl = WM_CreateChild(0, 0, 160, 112, S->hdlg, 2, (void *)cb_win, 0);   /* WM_CF_SHOW, opaque */
+    if (!S->hw_fl) return;
+    S->fl = 1;
+  }
+  S->fl_col = c; fl_light(RP, 15); WM_Invalidate(S->hw_fl);
+}
+/* returns 1 = swallow this key message */
+static u32 fl_filter(u8 key, u32 ev){
+  if (!CFG.enable) return 0;
+  int c = (key >= 2 && key <= 4) ? key - 2 : -1;
+  if (!S->fl){
+    if (ev == 1) S->fl_eat = 0;
+    else if (key == S->fl_eat){ if (ev == 3 || ev == 4) S->fl_eat = 0; return 1; }   /* rest of the press that ended it */
+    if (c >= 0 && ev == 2 && !kp_locked() && S->sb_down == key && S->hdlg && S->hw && !(S->fl_typ && now_ms() - S->fl_typ < 4000u)){
+      fl_start((u8)c);
+      if (S->fl){ S->fl_pass = key; return 1; }                                  /* the long press is ours; its release goes to stock */
+    }
+    return 0;
+  }
+  if (key == S->fl_pass && (ev == 3 || ev == 4)){ S->fl_pass = 0; return 0; }
+  if (key == 0x12 || key == 0x1d){ if (ev == 1) fl_stop(); return 0; }              /* PTT: light off, transmit as usual */
+  if (c >= 0){
+    if (ev == 2) fl_start((u8)c);
+    else if (ev == 3) fl_stop();
+    return 1;
+  }
+  if (ev == 1){ fl_stop(); S->fl_eat = key; }
+  return 1;
+}
 static int pd_is_ptt(u8 key){
   if (key == 0x12 || key == 0x1d) return 1;
   u8 slot = side_slot(key);
@@ -1504,6 +1586,7 @@ static u32 pd_filter(u8 *m){
   if (m[0] != 1) return 1;
   u8 key = m[1]; u32 ev = rd32(m + 4), bt = 0;
   if (key == 0x12 && m[2] == BT_TAG0 && m[3] == BT_TAG1){ m[2] = m[3] = 0; bt = 1; }   /* a Bluetooth PTT event */
+  if (fl_filter(key, ev)) return 0;                     /* Yinxing: flashlight */
   if (S->pd_drop && key == S->pd_drop && !bt){
     if (ev != 1){ if (ev == 3 || ev == 4) S->pd_drop = 0; return 0; }   /* the late release of a dropped press */
     S->pd_drop = 0;                                   /* a new press (its release was lost): as any down */
@@ -1624,12 +1707,12 @@ void kf_fill(u32 h, const void *font){
 static const char *const BS_TXT[BS_N] = { "Off", "+/-90 kHz", "+/-112.5 kHz", "+/-180 kHz", "+/-225 kHz", "+/-450 kHz" };
 static const char *const BS_STEP[BS_N] = { "", "5 kHz", "6.25 kHz", "10 kHz", "12.5 kHz", "25 kHz" };   /* D022: as the HA1UV */
 static const u8 BS_CODE[BS_N] = { 0, 1, 0, 2, 3, 4 };   /* list row -> span code (row 0 = scope off) */
-static const char *const TH_TXT[3] = { "Stock", "Dark", "Tactical" };
+static const char *const TH_TXT[4] = { "Stock", "Dark", "Infrared", "Ghost" };
 static const char *const PP_TXT[2] = { "Off", "On" };
 static const char *const SK_TXT[2] = { "Show", "Hide" };
 static const char *const PD_TXT[8] = { "Off", "100 ms", "150 ms", "200 ms", "250 ms", "300 ms", "400 ms", "500 ms" };
 static const char *const PG_TITLE[5] = { "Band Scope", "Theme", "Side Key PTT", "Soft Key Bar", "PTT Delay" };
-static u8 pg_n(void){ return S->pg_which == 1 ? 3 : S->pg_which == 4 ? 8 : S->pg_which >= 2 ? 2 : BS_N; }
+static u8 pg_n(void){ return S->pg_which == 1 ? 4 : S->pg_which == 4 ? 8 : S->pg_which >= 2 ? 2 : BS_N; }
 static const char *pg_txt(int i){ return S->pg_which == 1 ? TH_TXT[i] : S->pg_which == 2 ? PP_TXT[i] : S->pg_which == 3 ? SK_TXT[i] : S->pg_which == 4 ? PD_TXT[i] : BS_TXT[i]; }
 static u8 bs_current(void){
   if (S->mode == 2) return 0;
@@ -1672,7 +1755,7 @@ static void pg_paint(void){
   if (S->pg_val >= vis) top = S->pg_val - vis + 1;
   for (int i = top; i < n && i < top + vis; i++){
     int y = row0 + (i - top) * pitch, cur = i == S->pg_val;
-    if (cur) fill(TBG(0xFF0000FFu), 0, y - 1, 159, y + pitch - 2);
+    if (cur) fill(GL ? TRAW(GBAR) : TBG(0xFF0000FFu), 0, y - 1, 159, y + pitch - 2);
     /* D022: the tick as a final colour: a plain white fill counts as a background with a theme on (th_setcolor),
        which drew it dark on the dark cursor row */
     u32 tc = cur ? 0xFFFFFFFFu : 0xFF009600u; if (S->theme) tc = TRAW(th_map(tc, 0));

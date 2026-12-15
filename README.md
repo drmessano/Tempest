@@ -11,7 +11,7 @@ S-meter / S-Bar, band scope, waterfall, a third VFO, themes and more, flashed st
 
 **Yinxing Edition** (隐形, "stealth") is a fork of [Tempest](https://github.com/Tempitor/Tempest) by Tempitor,
 released under the same GPL-3.0 license. It adds the **Infrared** (black and red) and **Ghost** (black and green)
-themes, a theme-aware S-meter and icons, and a new boot splash. The rest of this page is the upstream project's
+themes, a theme-aware S-meter and icons, a flashlight (long press `1` / `2` / `3`) and a new boot splash, for the HA1G, HA1UV and HA2. The rest of this page is the upstream project's
 description; the table below links to the upstream releases and flasher.
 
 Each mod is applied in your browser to the radio's **stock firmware file, which you download
@@ -33,7 +33,7 @@ three radios share one version number. The flasher can also put the previous rel
 
 ## Themes
 
-Menu → Radio Setting → **16 Theme** picks the look of the whole screen, stock menus included. The choice is saved across power-off.
+Menu → Radio Setting → **16 Theme** (21 on the HA2) picks the look of the whole screen, stock menus included. The choice is saved across power-off.
 
 <table>
 <tr>
