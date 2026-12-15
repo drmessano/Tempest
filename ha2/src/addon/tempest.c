@@ -1180,7 +1180,7 @@ static void tag_cb(wmmsg_t *m){
     if (S->txl){ bg = g == 2 ? C_TAGW : C_TXP; fg = g == 2 ? C_TXP : C_TAGW; }   /* cards-txlabel: the RX rule in red (red card: white tag, red text) */
     else if (tone_warn()){ bg = C_AMB; fg = 0xFF000000u; }
     if (GL){                                         /* Infrared / Ghost: the theme's own colours (TRAW skips the mapper, so the stock red / amber / green must not be used) */
-      if (S->txl){ bg = g == 2 && S->theme != 3 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 && S->theme != 3 ? TRAW(G_ACC) : TRAW(GDARK); }   /* Ghost: always the bright box, dark text (no flip when the card turns bright) */
+      if (S->txl){ bg = TRAW(G_ACC); fg = TRAW(GDARK); }   /* Ghost: always the bright box, dark text (no flip when the card turns bright) */
       else if (tone_warn()){ bg = TRAW(G_WARN); fg = S->theme == 2 ? TRAW(GDARK) : TRAW(0xFF000000u); }   /* as the HA1: Ghost dark olive box, black text; Infrared bright red, dark text */
       else if (g == 1){ bg = TRAW(S->theme == 3 ? G_ACC : 0xFFFF3030u); fg = TRAW(GDARK); }   /* on the bright RX card the tag is the lighter box (HA1: the white tag, mapped to lime), so it stands out */
       else { bg = TRAW(G_RXC); fg = TRAW(GDARK); }   /* idle after RX: black text on the box */
