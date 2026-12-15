@@ -667,7 +667,7 @@ static void draw_scope(void){
   if (S->center){ GUI_SetColor(0xFF78E1FFu); mhz5(S->center, b); text(b, 1, 1, 70, 9, 0); }
   if (S->center && S->mk < n){ GUI_SetColor(C_FG); mhz5(S->center + (u32)(((s32)S->mk - h) * (s32)step()), b); text(b, 89, 1, 158, 9, 1); }
   if (!S->tx && tone_label(b)){ int y = tone_warn(); fill(GL ? TRAW(y ? G_WARN : G_RXC) : TRAW(y ? C_AMB : 0xFF00A000u), 53, 0, 106, 9);
-    GUI_SetColor(y ? (S->theme == 2 ? TRAW(GDARK) : 0xFF000000u) : WHT_ON_RX); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
+    GUI_SetColor(y ? (S->theme == 2 ? TRAW(GDARK) : 0xFF000000u) : GL ? TRAW(GDARK) : WHT_ON_RX); text(b, 53, 1, 106, 9, 2); }   /* D015 tone tag between the frequencies */
   draw_bars(10, 16, 0);
   if (S->mk < n) for (int t = 0; t < 3; t++){ int mx = x0 + S->mk * bw + bw / 2; fill(C_TRI, mx - 2 + t, 10 + t, mx + 2 - t, 10 + t); }   /* red marker triangle */
   for (int r = 0; r < WF_ROWS; r++){
@@ -1183,7 +1183,7 @@ static void tag_cb(wmmsg_t *m){
       if (S->txl){ bg = g == 2 && S->theme != 3 ? TRAW(GDARK) : TRAW(G_ACC); fg = g == 2 && S->theme != 3 ? TRAW(G_ACC) : TRAW(GDARK); }   /* Ghost: always the bright box, dark text (no flip when the card turns bright) */
       else if (tone_warn()){ bg = TRAW(G_WARN); fg = S->theme == 2 ? TRAW(GDARK) : TRAW(0xFF000000u); }   /* as the HA1: Ghost dark olive box, black text; Infrared bright red, dark text */
       else if (g == 1){ bg = TRAW(S->theme == 3 ? G_ACC : 0xFFFF3030u); fg = TRAW(GDARK); }   /* on the bright RX card the tag is the lighter box (HA1: the white tag, mapped to lime), so it stands out */
-      else { bg = TRAW(G_RXC); fg = TRAW(GRXT); }
+      else { bg = TRAW(G_RXC); fg = TRAW(GDARK); }   /* idle after RX: black text on the box */
       fill(bg, 0, 0, w, h);
     } else fill(TRAW(bg), 0, 0, w, h);
     GUI_SetFont(S->layout < 3 ? TAG_FONT : (const void *)&FONT6); GUI_SetTextMode(2); GUI_SetColor(GL ? fg : TRAW(fg));   /* D032: 13 px stock font, 51 px for "CTC 141.3" */
