@@ -80,14 +80,14 @@ Upstream Tempest v1.2.0 moved the shared code into `common/`; this fork's change
 - `common/theme.c` (all three radios): `THEMES[]` has Dark, Infrared and Ghost (Infrared replaces Tactical; Ghost is the new fourth theme), and `th_map` has the Ghost rules (bright receiving / transmitting panels turn their white text dark, the Menu / Exit bar rule). Each port provides `th_softbar()`.
 - HA1G / HA1UV `scope.c`: the Ghost drawing (meter ramp, panel text, tag text, icons), the flashlight, the fourth waterfall palette, `TH_TXT[]`, `pg_n()`. Storage: the theme still lives in EEPROM `0xFC` bits 5-6; Ghost is `3` **with bit 7 clear**, so a blank `0xFF` byte still means Stock.
 - HA2 `addon/tempest.c`: the same Ghost drawing, the flashlight and the Yinxing boot logo (`addon/yx_logo.h`, the same picture as the HA1 one). Storage: settings byte `+0x97` bits 5-6; Ghost is `3`, and only the byte `0xFF` (blank) reads as Stock, because bit 7 is the Soft Key Bar there.
-- Branding: Radio Information shows `Tempest v1.2.0Y`; the flasher is titled to match.
+- Branding: Radio Information shows `Tempest v1.2.0Y` (HA1G, HA1UV) or `Tempest v1.2.1Y` (HA2, which upstream versions on its own); the flasher is titled to match.
 
 ## Building
-`build.sh` insists on the released sha256, which a changed source can never match, but a build with its own revision skips that check (it still checks the stock file and every stage). The Yinxing build is revision `P007`, version `v1.2.0Y`:
+`build.sh` insists on the released sha256, which a changed source can never match, but a build with its own revision skips that check (it still checks the stock file and every stage). The Yinxing build is revision `P007` (HA2: `P008`, because upstream's HA2 v1.2.1 release is P007), version `v1.2.0Y` (HA2: `v1.2.1Y`):
 
 ```sh
 cd ha1uv/src && TEMPEST_REV=P007 TEMPEST_SEMVER=v1.2.0Y TEMPEST_DATE=2026-12-14 ./build.sh /path/to/HA1UV_V1.01.14.002_20260422.bin out --test
-cd ha2/src   && TEMPEST_REV=P007 TEMPEST_SEMVER=v1.2.0Y ./build.sh /path/to/HA2_appV1.00.07.007_1111.bin out --test
+cd ha2/src   && TEMPEST_REV=P008 TEMPEST_SEMVER=v1.2.1Y ./build.sh /path/to/HA2_appV1.00.07.007_1111.bin out --test
 ```
 
 (`ha1g/src` is the same as `ha1uv/src`.) `yinxing/tools/verify_themes.py IMG.bin scope_cave.sym` runs the HA1G firmware's own `th_map` in Unicorn for Dark, Infrared, Ghost and Stock and compares it with a model of the mapper (set `SMAGIC=0x54430007`).
@@ -101,6 +101,6 @@ The S-meter fill is a ramp that gets brighter with strength: S1-S3 #64D6A4, S3-S
 The 30 true-colour menu and status icons (antenna, signal bars, speaker, lock, headphones, arrows, weather and so on) are drawn for a white screen and bypass the colour API, so Ghost recolours them in the pixel converter: white becomes the background, blue and black glyphs become the text green, red and yellow details become lime. Other themes draw them as stock.
 
 ## Flashing
-`flasher/index.html` (also copied to `yinxing/flasher.html`) is upstream's v1.2.0 flasher with upstream's own releases replaced by one Yinxing patch per radio (**Tempest v1.2.0Y**); the page can still flash a radio back to stock. `yinxing/*-Yinxing-v1.2.0Y.json` are the same patches on their own; `yinxing/tools/make_flasher.py` rebuilds the page from upstream's. Open the page in Chrome or Edge and pick your own stock file (HA1G or HA1UV V1.01.14.002, HA2 V1.00.07.007). The patches contain no Retevis code; built `.bin` files do, so they are not in this repository.
+`flasher/index.html` (also copied to `yinxing/flasher.html`) is upstream's v1.2.0 flasher with upstream's own releases replaced by one Yinxing patch per radio (**Tempest v1.2.0Y**; HA2: **v1.2.1Y**, with upstream's v1.2.1 TX power bar fix); the page can still flash a radio back to stock. `yinxing/*-Yinxing-v1.2.0Y.json` are the same patches on their own; `yinxing/tools/make_flasher.py` rebuilds the page from upstream's. Open the page in Chrome or Edge and pick your own stock file (HA1G or HA1UV V1.01.14.002, HA2 V1.00.07.007). The patches contain no Retevis code; built `.bin` files do, so they are not in this repository.
 
 **Not tested on a radio.** That includes the HA2 port of everything on this page, which has only run in the emulator.
